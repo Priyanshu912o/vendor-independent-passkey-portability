@@ -246,16 +246,6 @@ We are deeply thankful to the Head of the Department and the faculty members of 
 
 Finally, we thank our peers and families for their support and assistance during cross-device hardware testing and validation of the prototype.
 
-\vspace{2.2cm}
-
-\noindent
-\begin{tabularx}{\textwidth}{@{}X X@{}}
-\textbf{Priyanshu Sharma} & \textbf{Mahendra Malireddy} \\
-Roll No. 2310110671 & Roll No. 2310110663 \\
-B.Tech.\ CSE & B.Tech.\ CSE \\
-Shiv Nadar University, Delhi NCR & Shiv Nadar University, Delhi NCR \\
-\end{tabularx}
-
 % ============================================================================
 % ABSTRACT PAGE (Page 3)
 % ============================================================================
@@ -280,7 +270,7 @@ To migrate credentials offline, Device~A and Device~B run an ephemeral \code{sec
 % TABLE OF CONTENTS (Starts on New Page)
 % ============================================================================
 \clearpage
-{\setstretch{1.12}\setlength{\parskip}{0.18em}\tableofcontents}
+{\setstretch{1.08}\setlength{\parskip}{0.12em}\tableofcontents}
 
 % ============================================================================
 % SECTION 1: INTRODUCTION (Starts on New Page via \sectionbreak)
@@ -312,7 +302,7 @@ The objective of this project is to design, build, and experimentally evaluate a
 
 \subsection{Research Gap}
 
-Recent passkey research has examined cloud-breach detection, website UX consistency, and relying-party security bugs, but has not provided a vendor-neutral, cloud-free portability mechanism. Islam et al.\ (CASPER)~\cite{casper2025} detect post-breach abuse of cloud-stored passkeys using decoy public keys, which still leaves credentials in the cloud and requires modifying every relying party. Ramat et al.~\cite{ramat2026} study passkey UX across 111 websites, while Jannett et al.~\cite{jannett2024} audit WebAuthn adoption and security flaws across 872 relying parties. Neither work removes the cloud PMS or demonstrates how two user devices can share passkey signing capability offline while remaining transparent to existing websites.
+Recent passkey research has examined cloud-breach detection, website UX consistency, relying-party security flaws, and deterministic token recovery, yet left vendor-independent offline smartphone portability unaddressed. Islam et al.\ (CASPER)~\cite{casper2025} detect post-breach abuse of cloud-stored passkeys using decoy public keys, which still leaves credentials in the cloud and requires modifying every relying party. Ramat et al.~\cite{ramat2026} study passkey UX across 111 websites, and Jannett et al.~\cite{jannett2024} audit WebAuthn adoption and security flaws across 872 relying parties. Meanwhile, deterministic FIDO2 derivation schemes---such as FeIDo~\cite{feido2022} (requiring national NFC eIDs and Intel SGX servers), Barbosa et al.~\cite{barbosa2021} (formalizing PRF-based stateless tokens), SLIP-0022~\cite{slip0022} (hardware-wallet non-resident credentials), and Kunke et al.~\cite{kunke2021}---do not provide a cloud-free mobile Credential Provider supporting discoverable WebAuthn passkeys and direct peer-to-peer smartphone migration.
 
 \subsection{Motivation and Contributions}
 
@@ -330,7 +320,7 @@ Extending our mid-semester design into a complete working prototype, this report
 % ============================================================================
 \section{Related Work and Literature Survey}
 
-Three peer-reviewed papers establish the threat model, website compatibility constraints, and cryptographic baselines for VIPP. Their mechanisms are reviewed below and consolidated into concrete engineering rules in Section~2.4.
+Seven peer-reviewed studies and specifications establish the threat model, deterministic key-derivation foundations, and website compatibility rules for VIPP. Their mechanisms are reviewed below and consolidated into concrete engineering rules in Section~2.5.
 
 \subsection{CASPER: Detecting Compromise of Passkey Storage on the Cloud}
 
@@ -427,9 +417,19 @@ Count & \textbf{Scope in Jannett et al.~\cite{jannett2024}} \\
 
 Crucially, Jannett et al.\ found that \textbf{100\% of studied websites support ECDSA P-256 (\code{ES256}, COSE algorithm \code{-7})}, 38\% scope passkeys to the registrable top-level domain, 22 of 103 tested sites failed to validate challenge freshness (enabling replay attacks), and over half ignored signature counters.
 
+\subsection{Seed-Based and Deterministic FIDO2 Key Derivation}
+
+A distinct line of cryptographic research replaces stored per-origin FIDO2 private keys with deterministic key derivation from a single root secret:
+\begin{itemize}[leftmargin=1.8em, itemsep=6pt]
+  \item \textbf{FeIDo (Schwarz et al., ACM CCS 2022)~\cite{feido2022}:} Proposes recoverable virtual FIDO2 tokens that derive a master secret via HKDF from invariant attributes of a citizen's electronic ID (ePassport) inside a remote Intel SGX enclave, and then derive domain-unlinkable per-RP FIDO2 keys bound to $\mathit{rpId}$ and account handle. While FeIDo proves that HKDF-derived FIDO2 keys remain unlinkable across relying parties, it depends on government NFC eIDs and remote SGX enclave infrastructure. VIPP eliminates external servers and eID hardware by rooting a 256-bit random \seed{} inside the smartphone's local StrongBox chip and migrating it peer-to-peer.
+  \item \textbf{Provable Security of Stateless FIDO2 (Barbosa et al., CRYPTO 2021)~\cite{barbosa2021}:} Formalizes the cryptographic security of FIDO2/WebAuthn authenticators that derive per-origin ECDSA signing keys on demand from a single internal master key using a Pseudo-Random Function (PRF), proving unforgeability and origin unlinkability without per-site secret storage. VIPP instantiates this provably secure construction using RFC~5869 \code{HKDF-SHA256} and FIPS~186-5 wide reduction.
+  \item \textbf{SLIP-0022 Deterministic Hardware Wallets (Ko\v{s}\'{i}k et al.)~\cite{slip0022}:} Standardizes hierarchical deterministic (HD) FIDO2 key derivation from a BIP-32 master seed for hardware wallets by embedding encrypted derivation paths inside non-resident \code{credentialId} blobs. However, purely stateless HD tokens cannot enumerate accounts for modern \textit{discoverable (usernameless) passkey} prompts (\code{residentKey = "required"}). VIPP overcomes this limitation by pairing lightweight, non-secret picker metadata $(\mathit{rpId}, \mathit{userName}, \mathit{userHandle}, \mathit{credId})$ alongside the 32-byte \seed{}.
+  \item \textbf{FIDO2 Account Recovery Taxonomy (Kunke et al., OID 2021)~\cite{kunke2021}:} Evaluates FIDO2 recovery strategies across security, usability, and deployability, showing that fallback passwords or SMS codes downgrade phishing resistance, whereas multi-authenticator ownership and seed-backed recovery preserve full FIDO2 assurance without relying-party changes.
+\end{itemize}
+
 \subsection{Synthesis of Design Rules from Literature}
 
-Table~\ref{tab:design_rules} maps the empirical findings from all three studies directly into concrete design rules enforced in VIPP.
+Table~\ref{tab:design_rules} maps the key findings from the literature directly into concrete design rules enforced in VIPP.
 
 \begin{table}[htbp]
 \centering
@@ -445,9 +445,10 @@ CASPER~\cite{casper2025} & Stored ready-to-use keys invite mass theft. & Recompu
 Wild~\cite{ramat2026} & Only 30\% of sites re-verify before passkey edits. & Require local \code{BiometricPrompt} for setup, ceremonies, and pairing. \\
 Wild~\cite{ramat2026} & 5\% of sites allow only one passkey per account. & Derive identical $(d, pk, \mathit{credId})$ across paired devices. \\
 State~\cite{jannett2024} & \code{ES256} has universal (100\%) website support. & Standardize signing on NIST P-256 ECDSA (\code{alg = -7}). \\
-State~\cite{jannett2024} & 38\% of sites broaden RP ID scope to eTLD+1. & Bind HKDF \code{info} strictly to normalized \code{rpId} and \code{userHandle}. \\
 State~\cite{jannett2024} & Shared multi-device keys break monotonic counters. & Set \code{BE = 1}, \code{BS = 1}, and \code{signCount = 0} per WebAuthn L3. \\
-State~\cite{jannett2024} & 22/103 sites skipped challenge replay checks. & Verify replay and 1-bit tamper rejection on our local Demo RP. \\
+FeIDo~\cite{feido2022} & Domain-separated HKDF preserves RP unlinkability. & Bind HKDF \code{info} strictly to normalized \code{rpId} and \code{userHandle}. \\
+CRYPTO~\cite{barbosa2021} & PRF-derived FIDO2 keys match random-key security. & Use 256-bit CSPRNG \seed{} + 384-bit FIPS~186-5 wide reduction. \\
+SLIP-0022~\cite{slip0022} & Pure stateless seeds break discoverable login sheets. & Sync non-secret picker metadata alongside the encrypted \seed{}. \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -1143,6 +1144,18 @@ B. Ramat, D. Kartchner, M. Clark, and K. Seamons, ``Passkeys in the wild: A syst
 
 \bibitem{jannett2024}
 L. Jannett, A. Mayer, M. Westers, V. Mladenov, C. Mainka, and J. Schwenk, ``The state of passkeys: Studying the adoption and security of passkeys on the web,'' Ruhr University Bochum and Heilbronn University of Applied Sciences, Tech. Rep., 2025.
+
+\bibitem{feido2022}
+F. Schwarz, K. Do, G. Heide, L. Hanzlik, and C. Rossow, ``FeIDo: Recoverable FIDO2 tokens using electronic IDs,'' in \textit{Proc. ACM SIGSAC Conf. Comput. Commun. Security (CCS)}, Los Angeles, CA, USA, Nov. 2022, pp. 2581--2594.
+
+\bibitem{barbosa2021}
+M. Barbosa, A. Boldyreva, S. Chen, and B. Warinschi, ``Provable security analysis of FIDO2,'' in \textit{Advances in Cryptology --- CRYPTO 2021}, Lecture Notes in Computer Science, vol. 12827, Cham, Switzerland: Springer, Aug. 2021, pp. 125--156.
+
+\bibitem{slip0022}
+A. Ko\v{s}\'{i}k, P. Rusn\'{a}k, and O. Vejpustek, ``SLIP-0022: FIDO2 credential ID format for HD wallets,'' SatoshiLabs Standard Specification, 2019. [Online]. Available: \url{https://github.com/satoshilabs/slips/blob/master/slip-0022.md}. [Accessed: 28-Nov-2026].
+
+\bibitem{kunke2021}
+J. Kunke, S. Wiefling, M. Ullmann, and L. Lo Iacono, ``Evaluation of account recovery strategies with FIDO2-based passwordless authentication,'' in \textit{Proc. Open Identity Summit (OID)}, Lecture Notes in Informatics, vol. P-312, Bonn, Germany: GI, 2021, pp. 35--46.
 
 \bibitem{ctap22}
 FIDO Alliance, ``Client to Authenticator Protocol (CTAP) Proposed Standard, Version 2.2,'' 2025. [Online]. Available: \url{https://fidoalliance.org/specs/fido-v2.2-ps-20250714/fido-client-to-authenticator-protocol-v2.2-ps-20250714.html}. [Accessed: 28-Nov-2026].
