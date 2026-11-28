@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">VIPP Passkey</string>
+    <string name="provider_service_label">VIPP Portable Passkey Vault</string>
+    <string name="provider_settings_subtitle">Hardware-sealed • Cloud-free FIDO2 Passkeys</string>
+</resources>
+

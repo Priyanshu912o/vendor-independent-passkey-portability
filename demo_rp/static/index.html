@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VIPP Demo WebAuthn Relying Party</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --success: #10b981;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0; padding: 20px;
+      background: var(--bg); color: var(--text);
+      max-width: 760px; margin-inline: auto;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    h1 { font-size: 1.35rem; margin: 0 0 6px; }
+    h2 { font-size: 1.05rem; margin: 0 0 12px; }
+    p { color: var(--muted); font-size: 0.9rem; line-height: 1.45; margin: 0 0 14px; }
+    input {
+      width: 100%; padding: 12px 14px; border-radius: 10px;
+      border: 1px solid var(--border); background: #0b1120;
+      color: var(--text); font-size: 0.95rem; margin-bottom: 12px;
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
+    button {
+      padding: 12px 16px; border-radius: 10px; border: none;
+      font-weight: 700; cursor: pointer; font-size: 0.9rem;
+      background: var(--primary); color: white;
+    }
+    button.secondary { background: #334155; }
+    button.danger { background: var(--danger); }
+    pre {
+      background: #0b1120; border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px; overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem; color: #cbd5e1;
+    }
+    .badge {
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      font-size: 0.75rem; font-weight: 700; background: #1d4ed8;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <span class="badge">W3C WebAuthn Level 3 • ES256</span>
+    <h1 style="margin-top: 10px;">VIPP Demo Relying Party Inspector</h1>
+    <p>
+      Standard WebAuthn Relying Party (<code>rp.id = "localhost"</code>). Works unchanged with
+      <strong>VIPP Passkey</strong> on Device A and paired Device B via
+      <code>adb reverse tcp:8080 tcp:8080</code>.
+    </p>
+    <input id="username" type="text" value="priyanshu" placeholder="Account username (for registration)" />
+    <div class="btn-row">
+      <button onclick="registerPasskey()">1. Register Passkey (create)</button>
+      <button class="secondary" onclick="loginPasskey()">2. Sign In Usernameless (get)</button>
+      <button class="danger" onclick="replayLastAssertion()">3. Test Replay Attack</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Live Ceremony &amp; Decoded <code>authenticatorData</code> Output</h2>
+    <pre id="output">Ready. Tap "Register Passkey" or "Sign In Usernameless" on Android Chrome.</pre>
+  </div>
+
+  <script>
+    let lastAssertionPayload = null;
+
+    function b64urlToUint8Array(b64url) {
+      const pad = '='.repeat((4 - (b64url.length % 4)) % 4);
+      const b64 = (b64url + pad).replace(/-/g, '+').replace(/_/g, '/');
+      const raw = atob(b64);
+      const arr = new Uint8Array(raw.length);
+      for (let i = 0; i < raw.length; i++) arr[i] = raw.charCodeAt(i);
+      return arr;
+    }
+
+    function bufferToB64url(buf) {
+      const bytes = new Uint8Array(buf);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function logJson(title, obj) {
+      document.getElementById('output').textContent =
+        `=== ${title} ===\n` + JSON.stringify(obj, null, 2);
+    }
+
+    async function registerPasskey() {
+      try {
+        const username = document.getElementById('username').value.trim() || 'priyanshu';
+        const optRes = await fetch('/webauthn/register/options', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username }),
+        });
+        const opts = await optRes.json();
+
+        opts.challenge = b64urlToUint8Array(opts.challenge);
+        opts.user.id = b64urlToUint8Array(opts.user.id);
+        opts.excludeCredentials = (opts.excludeCredentials || []).map(c => ({
+          ...c, id: b64urlToUint8Array(c.id),
+        }));
+
+        const cred = await navigator.credentials.create({ publicKey: opts });
+        const payload = {
+          id: cred.id,
+          rawId: bufferToB64url(cred.rawId),
+          type: cred.type,
+          response: {
+            clientDataJSON: bufferToB64url(cred.response.clientDataJSON),
+            attestationObject: bufferToB64url(cred.response.attestationObject),
+          },
+        };
+
+        const verRes = await fetch('/webauthn/register/verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        logJson('REGISTRATION RESULT', await verRes.json());
+      } catch (err) {
+        logJson('REGISTRATION ERROR', { message: String(err) });
+      }
+    }
+
+    async function loginPasskey() {
+      try {
+        const optRes = await fetch('/webauthn/login/options', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({}),
+        });
+        const opts = await optRes.json();
+        opts.challenge = b64urlToUint8Array(opts.challenge);
+        opts.allowCredentials = (opts.allowCredentials || []).map(c => ({
+          ...c, id: b64urlToUint8Array(c.id),
+        }));
+
+        const assertion = await navigator.credentials.get({ publicKey: opts });
+        lastAssertionPayload = {
+          id: assertion.id,
+          rawId: bufferToB64url(assertion.rawId),
+          type: assertion.type,
+          response: {
+            clientDataJSON: bufferToB64url(assertion.response.clientDataJSON),
+            authenticatorData: bufferToB64url(assertion.response.authenticatorData),
+            signature: bufferToB64url(assertion.response.signature),
+            userHandle: assertion.response.userHandle
+              ? bufferToB64url(assertion.response.userHandle)
+              : null,
+          },
+        };
+
+        const verRes = await fetch('/webauthn/login/verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(lastAssertionPayload),
+        });
+        logJson('ASSERTION LOGIN RESULT', await verRes.json());
+      } catch (err) {
+        logJson('LOGIN ERROR', { message: String(err) });
+      }
+    }
+
+    async function replayLastAssertion() {
+      if (!lastAssertionPayload) {
+        logJson('REPLAY TEST', { info: 'Complete at least one Sign In first so an assertion is captured.' });
+        return;
+      }
+      const verRes = await fetch('/webauthn/login/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(lastAssertionPayload),
+      });
+      logJson('REPLAY ATTACK TEST (EXPECTED REJECTION)', await verRes.json());
+    }
+  </script>
+</body>
+</html>

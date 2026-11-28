@@ -1,0 +1,38 @@
+# macOS / OS metadata
+.DS_Store
+~$*
+
+# Reference papers & raw study notes (excluded per repo scope)
+docs/
+
+# Flutter / Dart / Gradle build artifacts
+app/.dart_tool/
+app/.flutter-plugins
+app/.flutter-plugins-dependencies
+app/build/
+app/android/.gradle/
+app/android/captures/
+app/android/gradlew.bat
+app/android/local.properties
+app/android/**/GeneratedPluginRegistrant.java
+*.iml
+.idea/
+
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+demo_rp/.venv/
+
+# LaTeX auxiliary build files (keep .tex and final .pdf)
+report/*.aux
+report/*.log
+report/*.out
+report/*.toc
+report/*.lof
+report/*.lot
+report/*.bbl
+report/*.blg
+report/*.synctex.gz
+report/*.fdb_latexmk
+report/*.fls
+

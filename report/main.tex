@@ -1,0 +1,1143 @@
+\documentclass[11pt,a4paper]{article}
+
+% ============================================================================
+% Packages & Page Geometry (Shiv Nadar University B.Tech Project Report Format)
+% ============================================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper, top=2.5cm, bottom=2.5cm, left=2.5cm, right=2.5cm]{geometry}
+\usepackage{setspace}
+\usepackage{parskip}
+\usepackage{amsmath, amssymb, mathtools}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{chngcntr}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, calc, fit, backgrounds, decorations.pathreplacing}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+\usepackage{url}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\emergencystretch=2.5em
+
+% ============================================================================
+% Color Palette (Matching SNU Mid-Semester Report Styling)
+% ============================================================================
+\definecolor{snuBlue}{RGB}{27, 85, 148}
+\definecolor{snuTitleBlue}{RGB}{44, 88, 138}
+\definecolor{tableNavy}{RGB}{20, 52, 92}
+\definecolor{rowAlt}{RGB}{235, 241, 247}
+\definecolor{diagramDark}{RGB}{24, 58, 98}
+\definecolor{diagramSoft}{RGB}{236, 242, 249}
+\definecolor{diagramBorder}{RGB}{90, 125, 165}
+\definecolor{codeGray}{RGB}{245, 247, 250}
+
+% ============================================================================
+% Page Numbering: Strictly Bottom Centre (per SNU Guidelines)
+% ============================================================================
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancyfoot[C]{\thepage}
+
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \fancyfoot[C]{\thepage}%
+}
+
+% ============================================================================
+% Section, Equation, Figure, and Table Numbering (Chapter-wise: (C.N))
+% ============================================================================
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{snuTitleBlue}}
+  {\thesection}{0.75em}{}
+\titlespacing*{\section}{0pt}{1.8ex plus 0.5ex minus 0.2ex}{1.0ex}
+
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{snuBlue}}
+  {\thesubsection}{0.65em}{}
+\titlespacing*{\subsection}{0pt}{1.4ex plus 0.4ex minus 0.2ex}{0.7ex}
+
+\titleformat{\subsubsection}
+  {\normalfont\normalsize\bfseries\color{diagramDark}}
+  {\thesubsubsection}{0.6em}{}
+\titlespacing*{\subsubsection}{0pt}{1.1ex plus 0.3ex minus 0.1ex}{0.5ex}
+
+\numberwithin{equation}{section}
+\counterwithin{figure}{section}
+\counterwithin{table}{section}
+
+\captionsetup[figure]{
+  name=Fig.,
+  labelsep=period,
+  font=small,
+  labelfont=bf,
+  position=below,
+  skip=8pt
+}
+
+\captionsetup[table]{
+  name=Table,
+  labelsep=period,
+  font=small,
+  labelfont=bf,
+  position=above,
+  skip=6pt
+}
+
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{0.45em}
+\setstretch{1.15}
+
+\newcommand{\seed}{\textsc{seed}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+
+\begin{document}
+
+% ============================================================================
+% FRONT PAGE (Unnumbered, Strict SNU Format)
+% ============================================================================
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{center}
+\vspace*{1.0cm}
+
+{\fontsize{19}{25}\selectfont\color{snuTitleBlue}
+Vendor-Independent Passkey Portability:\\[0.2cm]
+Moving FIDO2 Passkeys Between Android Devices\\[0.2cm]
+Without a Cloud Account\par}
+
+\vspace{1.2cm}
+
+{\normalsize Project Report Submitted in Partial Fulfilment of the Requirements for the Degree of\par}
+
+\vspace{0.6cm}
+
+{\Large\bfseries Bachelor of Technology\par}
+\vspace{0.25cm}
+{\normalsize\itshape in\par}
+\vspace{0.25cm}
+{\Large\bfseries Computer Science and Engineering\par}
+
+\vspace{1.1cm}
+
+{\normalsize\itshape Submitted by\par}
+\vspace{0.35cm}
+{\normalsize
+Name of the Student1: Priyanshu Sharma (Roll No. 2310110671)\\[0.2cm]
+Name of the Student2: Mahendra Malireddy (Roll No. 2310110663)\par}
+
+\vspace{1.1cm}
+
+{\large\bfseries\itshape\color{snuTitleBlue} Under the Supervision of\par}
+\vspace{0.35cm}
+{\normalsize\bfseries
+Dr. Sweta Mishra\\[0.12cm]
+Assistant Professor\\[0.12cm]
+Department of Computer Science and Engineering\par}
+
+\vspace{1.4cm}
+
+% Crisp vector Shiv Nadar University emblem matching SNU identity
+\begin{tikzpicture}
+  \node[font=\fontsize{22}{24}\selectfont\bfseries, text=snuBlue] (snu) at (0, 0.85) {SHIV NADAR};
+  \node[font=\scriptsize\sffamily, text=black!80] (ioe) at (0, 0.25) {INSTITUTION OF EMINENCE DEEMED TO BE};
+  \node[font=\large\sffamily, text=snuBlue] (univ) at (0, -0.22) {U\hspace{0.18em}N\hspace{0.18em}I\hspace{0.18em}V\hspace{0.18em}E\hspace{0.18em}R\hspace{0.18em}S\hspace{0.18em}I\hspace{0.18em}T\hspace{0.18em}Y};
+  \draw[line width=0.8pt, color=snuBlue] (-3.1, -0.22) -- (-1.95, -0.22);
+  \draw[line width=0.8pt, color=snuBlue] (1.95, -0.22) -- (3.1, -0.22);
+  \draw[line width=0.7pt, color=black!75] (-3.35, 0.42) -- (-3.35, -0.38);
+  \draw[line width=0.7pt, color=black!75] (3.35, 0.42) -- (3.35, -0.38);
+  \node[font=\scriptsize\sffamily\bfseries, text=black!80] at (0, -0.68) {DELHI NCR};
+\end{tikzpicture}
+
+\vfill
+
+{\normalsize\bfseries Shiv Nadar University, Delhi NCR\\[0.18cm]
+Department of Computer Science and Engineering\par}
+\vspace{0.25cm}
+{\normalsize November, 2026\par}
+
+\end{center}
+\end{titlepage}
+
+% ============================================================================
+% DECLARATION PAGE (Page 1)
+% ============================================================================
+\setcounter{page}{1}
+\vspace*{0.4cm}
+\begin{center}
+{\Large\bfseries\color{snuTitleBlue} Declaration\par}
+\end{center}
+\vspace{0.5cm}
+
+\noindent I/We declare that this written submission represents my ideas in my own words and where others' ideas or words have been included, I have adequately cited and referenced the original sources. I also declare that I have adhered to all principles of academic honesty and integrity and have not misrepresented or fabricated or falsified any idea/data/fact/source in my submission. I understand that any violation of the above will be cause for disciplinary action by the University and can also evoke penal action from the sources which have thus not been properly cited or from whom proper permission has not been taken when needed.
+
+\vspace{1.6cm}
+
+\noindent\textbf{Name of the Student1:} \underline{PRIYANSHU SHARMA}
+
+\vspace{0.7cm}
+
+\noindent\textbf{Name of the Student2:} \underline{MAHENDRA MALIREDDY}
+
+\vspace{1.6cm}
+
+\noindent\textbf{Signature and Date (Student1):} \underline{\hspace{5.5cm}} \hspace{0.5cm} \underline{\hspace{2.8cm}}
+
+\vspace{1.2cm}
+
+\noindent\textbf{Signature and Date (Student2):} \underline{\hspace{5.5cm}} \hspace{0.5cm} \underline{\hspace{2.8cm}}
+
+\vspace{0.7cm}
+\noindent\textit{(for all members of the group)}
+
+\newpage
+
+% ============================================================================
+% ABSTRACT (Page 2)
+% ============================================================================
+\vspace*{0.3cm}
+\begin{center}
+{\Large\bfseries\color{snuTitleBlue} Abstract\par}
+\end{center}
+\vspace{0.4cm}
+
+Passkeys built on the FIDO2 and W3C WebAuthn standards replace phishable passwords with asymmetric public-key credentials, yet account recovery and multi-device migration remain their primary usability barrier. Major platform vendors---Google, Apple, and Microsoft---addressed device loss by introducing \textit{synced passkeys}, which upload users' private signing keys to vendor-operated cloud Passkey Management Services (PMS). While convenient, cloud synchronization converts the PMS into a centralized, high-value breach target and locks users' credentials inside a single vendor ecosystem. Conversely, traditional hardware-bound passkeys cannot migrate when a user switches or upgrades devices.
+
+This report presents the design, Clean Architecture implementation, hardware-level security analysis, and empirical evaluation of \textbf{Vendor-Independent Passkey Portability (VIPP)}, a native Android 14+ (\code{CredentialProviderService}) and Flutter authenticator that makes FIDO2 passkeys portable across heterogeneous devices \textit{without any cloud account or relying-party modification}. Each user holds a single 32-byte cryptographically random master \seed{}, encrypted at rest inside a constant 60-byte local envelope under a 256-bit wrapping key that is never persisted. Instead, the wrapping key is recomputed on demand via a hardware-sealed Pseudo-Random Function ($\text{HMAC-SHA256}(\mathit{chipSecret}, \mathit{salt})$) executed inside an isolated StrongBox Secure Element (SE) or ARM TrustZone Trusted Execution Environment (TEE), gated on every operation by a hardware-verified biometric \code{HardwareAuthToken}. Website-specific ECDSA P-256 (\code{ES256}) key pairs and credential identifiers are derived deterministically in native Kotlin memory via RFC~5869 \code{HKDF-SHA256} with FIPS~186-5 384-bit wide modular reduction and immediately zeroized, keeping secret material out of Dart's garbage-collected heap.
+
+To migrate credentials offline, Device~A and Device~B execute an ephemeral \code{secp256r1} Elliptic-Curve Diffie--Hellman (ECDH) handshake over a direct local Wi-Fi or Mobile-Hotspot WebSocket initiated via an optical QR code, hardened against active Man-in-the-Middle (MITM) attacks through a transcript-bound 6-digit Short Authentication String (SAS) and authenticated \code{AES-256-GCM} transport encryption. Evaluated on physical StrongBox hardware (Qualcomm Snapdragon 8s Gen~3 \code{SM8635} running Android~16, paired cross-vendor with a Samsung Galaxy M35~5G), VIPP achieves a 50-run mean cryptographic ceremony latency of \textbf{71.367~ms} (of which 62.005~ms is the physical StrongBox SE bus round-trip and only \textbf{9.362~ms} executes on the ARMv9 application processor), completes live \code{github.com} logins in \textbf{80.001~ms}, reduces key-derivation latency by $24.7\times$ relative to CASPER's PBKDF2 baseline (9.077~ms vs.\ 224.0~ms), and replaces multi-gigabyte cloud PMS vaults with a 60-byte local footprint.
+
+\vspace{0.4cm}
+\noindent\textbf{Keywords:} FIDO2, WebAuthn, Passkey Portability, StrongBox Secure Element, ARM TrustZone, Pseudo-Random Function (PRF), HKDF, ECDSA P-256, ECDH, Android Credential Manager, Clean Architecture.
+
+\newpage
+\tableofcontents
+\newpage
+
+% ============================================================================
+% CHAPTER 1: INTRODUCTION
+% ============================================================================
+\section{Introduction: Background and Motivation}
+
+Passwords have remained the most exploited authentication mechanism for decades due to credential stuffing, server database leaks, and real-time phishing. The FIDO2 and WebAuthn standards replace shared secrets with public-key cryptography: during registration, a user's authenticator generates an asymmetric key pair, transmits only the public verification key to the website (Relying Party, RP), and retains the private signing key locally. Despite strong cryptographic guarantees against phishing, practical deployment initially stalled on a fundamental systems trade-off: \textit{if a private key is permanently bound to a single device's security chip, losing or replacing that device permanently locks the user out of every registered account}.
+
+To eliminate device-loss lockout, Apple (iCloud Keychain), Google (Google Password Manager), and Microsoft introduced \textit{synced passkeys}, backing up users' private passkey material to vendor-controlled cloud Passkey Management Services (PMS). This report investigates and implements a practical third alternative that preserves seamless multi-device ownership while removing cloud credential storage completely.
+
+\subsection{Problem Statement}
+
+Synchronizing private passkeys through vendor clouds resolves single-device lockout at the cost of three severe security and interoperability regressions:
+\begin{itemize}[leftmargin=1.6em, itemsep=2pt]
+  \item \textbf{Centralized Cloud Breach Surface:} Storing millions of users' raw or recoverable private signing keys in a cloud PMS creates a high-value target where a cloud breach, compromised recovery password, or malicious insider exposes every passkey belonging to a user simultaneously, as formally analyzed in CASPER~\cite{casper2025}.
+  \item \textbf{Ecosystem Lock-in:} Cloud passkey synchronization relies on proprietary end-to-end sync enclaves (e.g., Google Play Services Keychain or Apple iCloud Keychain), preventing vendor-neutral ownership across heterogeneous Android distributions or cross-OEM devices without signing into a vendor cloud account.
+  \item \textbf{Absence of Offline User-Controlled Transfer:} Standard cross-device QR login (CTAP~2.2 hybrid transport) merely uses a phone as a remote signing proxy over a cloud-assisted relay rather than transferring independent passkey ownership to the second device.
+\end{itemize}
+
+\subsection{Objective}
+
+The objective of this project is to design, implement, and empirically evaluate an Android authenticator prototype (\textbf{VIPP Passkey}) using Flutter Clean Architecture and a native Kotlin cryptographic engine that makes FIDO2 passkeys portable across devices with \textit{zero cloud involvement} and \textit{zero changes to existing WebAuthn websites}. The architecture rests on four pillars:
+\begin{enumerate}[label=(\roman*), leftmargin=2.0em, itemsep=2pt]
+  \item \textbf{Hardware-Sealed Master Seed:} A single 32-byte high-entropy \seed{} per user, wrapped at rest (60~bytes total) under an AES-256-GCM key computed dynamically inside a hardware StrongBox Secure Element or TrustZone TEE;
+  \item \textbf{Deterministic Per-Site Key Derivation:} On-demand reconstruction of site-specific \code{ES256} key pairs and credential IDs via \code{HKDF-SHA256} with zero per-site private keys stored on disk;
+  \item \textbf{Offline Peer-to-Peer Pairing:} Direct device-to-device \seed{} transfer over local Wi-Fi or Mobile Hotspot using QR bootstrapping, ephemeral \code{secp256r1} ECDH, a 6-digit MITM confirmation code, and \code{AES-256-GCM}; and
+  \item \textbf{Hardware-Level \& Real-World Evaluation:} Cycle/millisecond latency decomposition on physical StrongBox silicon alongside production testing on \code{github.com} and a custom W3C WebAuthn verification server.
+\end{enumerate}
+
+\subsection{Research Gap}
+
+Recent security literature has scrutinized passkey cloud backups, user experience consistency, and relying-party implementation flaws, yet left vendor-independent offline portability unaddressed. Islam et al.\ (CASPER)~\cite{casper2025} introduce decoy public keys to \textit{detect} post-breach abuse of cloud-stored passkeys, requiring server-side changes at every relying party while still keeping credentials in the cloud. Ramat et al.~\cite{ramat2026} evaluate UX consistency across 111 real-world websites, and Jannett et al.~\cite{jannett2024} audit adoption and protocol vulnerabilities across 872 relying parties. None of these works eliminates the cloud PMS dependency or provides a concrete, standard-compliant authenticator architecture capable of transferring independent passkey signing capability offline between devices.
+
+\subsection{Motivation and Contributions}
+
+Empirical findings from the passkey literature underscore the urgency of removing centralized cloud storage:
+\begin{itemize}[leftmargin=1.6em, itemsep=2pt]
+  \item Over \textbf{60\%} of surveyed enterprise stakeholders cite account recovery security as a primary concern in FIDO2 deployment~\cite{casper2025}.
+  \item Credential store compromises take an average of \textbf{nine months} to be discovered in practice~\cite{casper2025}, giving attackers a prolonged window to silently abuse stolen cloud-synced keys.
+  \item While 224+ major services now list passkey support~\cite{ramat2026}, adoption of advanced server-side extensions remains sparse, meaning any practical portability solution \textit{must} present indistinguishable standard W3C WebAuthn responses to unmodified websites.
+\end{itemize}
+
+This final report extends our mid-semester design into a complete, tested software and hardware-backed prototype, contributing: (1)~a full microarchitectural analysis of StrongBox SE / TrustZone TEE PRF execution and JVM/Dart memory zeroization boundaries; (2)~a byte-accurate specification of all WebAuthn registration and assertion structures implemented in our Android~14--16 \code{CredentialProviderService}; (3)~a hardened dual-confirmation SAS pairing protocol with formal MITM security bounds; and (4)~empirical latency and cross-vendor compatibility measurements on commercial ARMv9 smartphones.
+
+% ============================================================================
+% CHAPTER 2: RELATED WORK AND LITERATURE SURVEY
+% ============================================================================
+\section{Related Work and Literature Survey}
+
+Three peer-reviewed studies anchor our threat model, cryptographic choices, and WebAuthn compatibility rules. Their core mechanisms are reviewed below and consolidated into concrete engineering rules in Section~2.4.
+
+\subsection{CASPER: Detecting Compromise of Passkey Storage on the Cloud}
+
+Islam et al.~\cite{casper2025} address the vulnerability of cloud Passkey Management Services by making stolen passkey backups detectable when used by an attacker. CASPER operates across four stages: (1)~provider initialization generating $k+1$ detection secrets $W = \{w_0, \dots, w_k\}$; (2)~authenticator selection of the true secret $w^* \in W$ indexed by a user-held secret PIN $\eta$; (3)~registration masking, where the real signing key $s$ is XOR-masked into $\tilde{s}$ using a key-derivation output over a random salt $z$:
+\begin{equation}
+  \tilde{s} = u \oplus s, \qquad u = \mathrm{KDF}(w^*, z),
+  \label{eq:casper_enc}
+\end{equation}
+while $k+1$ candidate public verifiers $V$ (one real, $k$ decoys $V'$) are uploaded to the relying party; and (4)~restoration, recovering $s$ as:
+\begin{equation}
+  s = u \oplus \tilde{s}, \qquad u = \mathrm{KDF}(w^*, z).
+  \label{eq:casper_dec}
+\end{equation}
+Because any incorrect guess $w_i \neq w^*$ still produces a mathematically valid curve scalar $s_i$ matching a decoy public key $v_i \in V'$, an offline attacker who breaches the cloud PMS cannot distinguish the true key from decoys without triggering an alarm at the relying party. The measured overhead of CASPER reported by Islam et al.\ is summarized in Table~\ref{tab:casper_costs}.
+
+\begin{table}[htbp]
+\centering
+\caption{Measured performance and storage costs reported for CASPER~\cite{casper2025}.}
+\label{tab:casper_costs}
+\rowcolors{2}{rowAlt}{white}
+\begin{tabularx}{\textwidth}{>{\bfseries}l X}
+\toprule
+\rowcolor{tableNavy}
+\textcolor{white}{Metric / Value} & \textcolor{white}{\textbf{Operational Meaning in CASPER}} \\
+\midrule
+325 ms & Additional registration latency ($k = 32$ decoys, $\alpha = 0.6$) \\
+36 ms & Additional authentication latency per login ceremony \\
+224 ms & Key stretching latency using PBKDF2-SHA256 \\
+6.64 bits & User secret $\eta$ entropy (2-digit PIN) sufficient for breach detection \\
+13.86 GB & Cloud PMS storage footprint for $10^6$ users $\times$ 200 relying parties \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Design insights for VIPP.} CASPER requires modifying every relying party on the web to store verifier sets $V$ and decoy alarm tables $V'$, and rejects splitting keys across multiple cloud providers as operationally undeployable~\cite{casper2025}. VIPP eliminates the cloud breach target outright while retaining CASPER's core cryptographic discipline: \textit{keys should never sit ready-to-use in persistent storage, but be recomputed transiently on each ceremony}.
+
+\subsection{Passkeys in the Wild: Real-World Relying Party Behaviour}
+
+Ramat et al.~\cite{ramat2026} conducted a systematic study of 111 websites across 28 UX and protocol dimensions, classifying sites into \textit{standard} (80\%), \textit{selective} (18\%), and \textit{experimental} (2\%) clusters. Four empirical observations directly shape VIPP:
+\begin{itemize}[leftmargin=1.6em, itemsep=2pt]
+  \item \textbf{Single vs.\ Multi-Credential Support:} While 95\% of sites allow multiple passkeys per account, 5\% restrict users to one passkey. Because VIPP derives the \textit{exact same} deterministic key pair on Device~A and Device~B, the relying party sees a single credential and requires no multi-passkey support.
+  \item \textbf{Weak Pre-Registration Re-Authentication:} Only 30\% of websites re-verify the user's session before adding or removing a passkey. VIPP therefore enforces mandatory hardware biometric verification before unwrapping \seed{}, creating credentials, or exporting a vault.
+  \item \textbf{Prevalence of Cross-Device Login:} Although 96\% of sites permit cross-device QR hybrid login, hybrid login leaves the key on the phone rather than migrating ownership (analyzed in Section~5.4).
+\end{itemize}
+
+\subsection{The State of Passkeys: Adoption and Active Security Testing}
+
+Jannett et al.~\cite{jannett2024} developed \textsc{Passkeys-Radar} to discover passkey-supporting domains and \textsc{Passkeys-Attacker} to perform automated security testing. The discovery pipeline of \textsc{Passkeys-Radar} is illustrated in Fig.~\ref{fig:radar_pipeline}, and the empirical scale of the study is listed in Table~\ref{tab:state_scale}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=1.1cm,
+  box/.style={rectangle, rounded corners=3pt, draw=diagramBorder, fill=diagramSoft, minimum width=2.8cm, minimum height=0.85cm, align=center, font=\footnotesize},
+  darkbox/.style={rectangle, rounded corners=3pt, draw=diagramDark, fill=tableNavy, text=white, minimum width=2.5cm, minimum height=0.95cm, align=center, font=\footnotesize\bfseries},
+  arr/.style={-{Stealth[length=2.5mm]}, thick, color=diagramDark}
+]
+  \node[box] (tranco) {\textbf{Tranco}\\popular domains};
+  \node[box, below=0.25cm of tranco] (crux) {\textbf{CrUX}\\Chrome telemetry};
+  \node[box, below=0.25cm of crux] (dirs) {\textbf{Directories}\\community lists};
+
+  \node[darkbox, right=1.35cm of crux] (scan) {Scan\\{\normalfont\scriptsize well-known endpoints}};
+  \node[darkbox, right=1.15cm of scan] (merge) {Merge\\{\normalfont\scriptsize normalize, resolve}};
+  \node[box, right=1.15cm of merge, minimum width=2.3cm] (out) {\textbf{872}\\relying parties};
+
+  \draw[arr] (tranco.east) -- ++(0.45,0) |- (scan.west);
+  \draw[arr] (crux.east) -- (scan.west);
+  \draw[arr] (dirs.east) -- ++(0.45,0) |- (scan.west);
+  \draw[arr] (scan.east) -- (merge.west);
+  \draw[arr] (merge.east) -- (out.west);
+\end{tikzpicture}
+\caption{Discovery pipeline of \textsc{Passkeys-Radar}~\cite{jannett2024}, scanning \code{/.well-known/webauthn} and \code{passkey-endpoints} metadata.}
+\label{fig:radar_pipeline}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Dataset scale and security evaluation scope in \textit{The State of Passkeys}~\cite{jannett2024}.}
+\label{tab:state_scale}
+\rowcolors{2}{rowAlt}{white}
+\begin{tabularx}{\textwidth}{>{\bfseries}l X}
+\toprule
+\rowcolor{tableNavy}
+\textcolor{white}{Count} & \textcolor{white}{\textbf{Scope in Jannett et al.~\cite{jannett2024}}} \\
+\midrule
+872 & Distinct relying parties discovered by \textsc{Passkeys-Radar} \\
+208 & Production websites analyzed for WebAuthn configuration parameters \\
+103 & Websites actively tested for protocol verification vulnerabilities \\
+28 & Automated vulnerability detection checks in \textsc{Passkeys-Attacker} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Crucially, Jannett et al.\ found that \textbf{100\% of studied websites support ECDSA P-256 (\code{ES256}, COSE algorithm \code{-7})}, 38\% scope credentials to registrable top-level domains, only 7 websites implement WebAuthn Signal APIs to purge deleted credentials on authenticators, 22 of 103 tested sites failed to validate challenge freshness (enabling replay attacks), and over half ignored signature counters or user-verification (\code{UV}) flags.
+
+\subsection{Synthesis of Design Rules from Literature}
+
+Table~\ref{tab:design_rules} maps each empirical finding from the three studies directly to an architectural enforcement rule in VIPP.
+
+\begin{table}[htbp]
+\centering
+\caption{Engineering design rules in VIPP derived from literature findings.}
+\label{tab:design_rules}
+\rowcolors{2}{rowAlt}{white}
+\begin{tabularx}{\textwidth}{l X X}
+\toprule
+\rowcolor{tableNavy}
+\textcolor{white}{\textbf{Source}} & \textcolor{white}{\textbf{Empirical / Security Finding}} & \textcolor{white}{\textbf{Architectural Enforcement in VIPP}} \\
+\midrule
+CASPER~\cite{casper2025} & Persistent ready-to-use keys invite mass extraction. & Recompute $K_{\text{wrap}}$ via hardware PRF on each ceremony; zeroize \seed{} immediately. \\
+Wild~\cite{ramat2026} & Only 30\% of sites re-authenticate before passkey updates. & Gate vault initialization, WebAuthn ceremonies, and pairing export behind \code{BiometricPrompt}. \\
+Wild~\cite{ramat2026} & 5\% of sites forbid multiple passkeys per account. & Deterministically derive identical $(d, pk, \mathit{credId})$ on paired devices. \\
+State~\cite{jannett2024} & \code{ES256} enjoys universal (100\%) RP support. & Standardize signing on NIST P-256 ECDSA with SHA-256 (\code{alg = -7}). \\
+State~\cite{jannett2024} & 38\% of sites broaden RP ID scope to eTLD+1. & Bind HKDF \code{info} strictly to normalized \code{rpId} and \code{userHandle}. \\
+State~\cite{jannett2024} & Shared keys across devices break monotonic counters. & Set \code{BE = 1}, \code{BS = 1}, and \code{signCount = 0} per multi-device FIDO2 semantics. \\
+State~\cite{jannett2024} & 22/103 sites failed challenge replay checks. & Include a custom Demo RP testing replay and 1-bit signature tamper rejection. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ============================================================================
+% CHAPTER 3: HARDWARE SECURITY AND CRYPTOGRAPHIC ARCHITECTURE
+% ============================================================================
+\section{Hardware Security and Cryptographic Architecture}
+
+To make passkeys portable without trusting a cloud server, the security of the authenticator at rest must be rooted directly in silicon hardware isolation and disciplined memory management. This chapter details the FIDO2 cryptographic model, the underlying System-on-Chip (SoC) execution architecture of the hardware PRF chip, memory hierarchy zeroization constraints, and the mathematical primitives used in VIPP.
+
+\subsection{FIDO2 Mathematical Model and Credential Taxonomy}
+
+In FIDO2 CTAP~2.2~\cite{ctap22} and W3C WebAuthn Level~3~\cite{webauthn3}, authentication comprises two asymmetric ceremonies between the user's authenticator and a Relying Party (RP). During \textbf{registration}, the authenticator generates a credential key pair:
+\begin{equation}
+  (s, v) \leftarrow \mathrm{KeyGen}(1^\lambda),
+  \label{eq:fido_keygen}
+\end{equation}
+retaining the private signing key $s$ locally while transmitting the public verification key $v$ to the RP. During \textbf{authentication}, the RP issues a fresh cryptographic nonce (challenge), and after local user verification, the authenticator computes a digital signature $\gamma$ over the authenticator data and hashed client context $rsp$:
+\begin{equation}
+  \gamma = \mathrm{Sign}(s, rsp), \qquad \mathrm{Verify}(v, rsp, \gamma) \in \{\text{valid}, \text{invalid}\}.
+  \label{eq:fido_sign}
+\end{equation}
+
+Existing passkeys fall into two categories: \textit{device-bound passkeys} (where $s$ is generated inside an authenticator chip and can never be exported) and \textit{synced passkeys} (where $s$ is uploaded to a cloud PMS). VIPP establishes a third category: \textbf{portable, cloud-free passkeys}, where per-site keys $s_{\text{rp}}$ are never stored anywhere, and only a single hardware-wrapped 32-byte \seed{} moves peer-to-peer under user physical presence.
+
+\subsection{SoC Security Microarchitecture: TrustZone TEE, StrongBox SE, and Hardware PRF Execution}
+
+A central requirement of VIPP is computing the AES wrapping key $K_{\text{wrap}} = \text{HMAC-SHA256}(\allowbreak\mathit{chipSecret},\allowbreak\ \mathit{salt})$ such that $\mathit{chipSecret}$ \textit{never enters main system memory (DRAM) or CPU general-purpose registers} accessible to the Rich Execution Environment (Android OS / Linux kernel). Modern mobile ARMv9-A SoCs (such as the Qualcomm Snapdragon 8s Gen~3 \code{SM8635} evaluated in Chapter~5) provide two distinct hardware isolation boundaries for Android Keystore~\cite{arm_arch, android_keystore}, illustrated in Fig.~\ref{fig:soc_prf_arch}.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\footnotesize,
+  comp/.style={rectangle, rounded corners=3pt, draw=diagramDark, fill=white, minimum width=4.4cm, minimum height=0.9cm, align=center},
+  hwcomp/.style={rectangle, rounded corners=3pt, draw=tableNavy, fill=tableNavy, text=white, minimum width=4.9cm, minimum height=0.95cm, align=center, font=\footnotesize\bfseries},
+  arr/.style={-{Stealth[length=2.3mm]}, thick, color=diagramDark}
+]
+  % Normal World (EL0 / EL1)
+  \node[comp] (app) at (0, 2.55) {\textbf{EL0: VIPP Kotlin Core}\\{\scriptsize \code{Mac.doFinal("seed-wrap-v1")}}};
+  \node[comp] (kernel) at (0, 0.85) {\textbf{EL1: Linux Kernel / Keystore2}\\{\scriptsize Binder IPC + KeyMint HAL}};
+  \node[draw=diagramBorder, dashed, rounded corners=4pt, inner sep=7pt, fit=(app) (kernel), label={[font=\scriptsize\bfseries, text=snuBlue]above:Normal World (Non-Secure DRAM, NS=1)}] (nw) {};
+
+  % TrustZone Secure World (EL3 / S-EL1) + StrongBox
+  \node[comp, fill=diagramSoft, minimum width=4.9cm] (tz) at (9.8, 2.55) {\textbf{EL3 $\rightarrow$ S-EL1 TrustZone TEE}\\{\scriptsize Biometric TA issues 69B \code{HAT} token}};
+  \node[hwcomp] (spu) at (9.8, 0.85) {StrongBox Secure Element (SPU)\\{\normalfont\scriptsize Dedicated MCU + Private SRAM + eFuse HUK}};
+  \node[draw=tableNavy, thick, rounded corners=4pt, inner sep=7pt, fit=(tz) (spu), label={[font=\scriptsize\bfseries, text=tableNavy]above:Hardware-Isolated Enclaves (No Normal-World Bus)}] (sw) {};
+
+  \draw[arr] (app.south) -- node[right, font=\scriptsize] {JNI / Binder} (kernel.north);
+  \draw[arr] (kernel.east) -- ++(0.75,0) |- node[pos=0.73, above, font=\scriptsize] {\code{SMC} World Switch} (tz.west);
+  \draw[arr] (tz.south) -- node[right, font=\scriptsize] {MAC-verified \code{HAT}} (spu.north);
+  \draw[arr] (kernel.east) -- node[below=2pt, font=\scriptsize] {Hardware Mailbox Bus} (spu.west);
+\end{tikzpicture}%
+}
+\caption{Microarchitectural execution path of the VIPP hardware PRF across ARMv9 Normal World, TrustZone TEE, and StrongBox Secure Element.}
+\label{fig:soc_prf_arch}
+\end{figure}
+
+\subsubsection{ARM TrustZone TEE vs.\ Discrete StrongBox Secure Element}
+
+\begin{enumerate}[leftmargin=1.8em, itemsep=3pt]
+  \item \textbf{ARM TrustZone TEE (\code{S-EL1}):} Partitioned at the processor architecture level using the Non-Secure (\code{SCR\_EL3.NS}) bit propagated across the AXI/ACE system bus and MMU page tables~\cite{arm_arch}. When a Normal-World process (\code{EL0}) invokes Keystore via the Linux kernel (\code{EL1}), the kernel executes a \textbf{Secure Monitor Call (\code{SMC})} instruction trapping into \code{EL3}, which context-switches CPU registers into Secure \code{S-EL1} (e.g., Qualcomm QSEE). Cache lines tagged \code{NS = 0} in L1/L2 cannot be read by \code{NS = 1} kernel code even under full Linux root compromise.
+  \item \textbf{StrongBox Secure Element (Qualcomm SPU):} Higher-assurance Android devices integrate a physically or logically discrete Secure Element (\code{FEATURE\_STRONGBOX\_KEYSTORE})~\cite{android_keystore}. Unlike TrustZone (which time-shares the high-frequency Cortex application cores), StrongBox runs on a dedicated, low-frequency, side-channel-hardened security microcontroller with its own private on-die ROM/SRAM, hardware True Random Number Generator (TRNG), masked AES/SHA co-processors, and physical voltage/clock-glitch detectors. Communication between \code{EL1} and StrongBox occurs strictly serialized over a dedicated hardware mailbox register interface.
+\end{enumerate}
+
+\subsubsection{Hardware PRF Realization and Zero-Timeout \code{HardwareAuthToken} Gating}
+
+In FIDO2 hardware security keys, the \code{hmac-secret} / WebAuthn \code{prf} extension computes a keyed hash over a relying-party salt inside the token's secure MCU. VIPP realizes this exact hardware PRF primitive on the smartphone's internal chip via \code{KeystoreChipSecretManager}:
+\begin{enumerate}[leftmargin=1.8em, itemsep=2pt]
+  \item \textbf{Silicon-Sealed Key Generation:} During Phase~1 setup, VIPP instructs KeyMint to generate a 256-bit \code{HmacSHA256} key (\code{alias = "vipp\_chip\_secret\_hmac\_v1"}) with \code{setIsStrongBoxBacked(true)} (gracefully falling back to TrustZone TEE if StrongBox hardware is absent). StrongBox samples 256 bits from its internal TRNG and wraps the key blob under a silicon-fused \textbf{Hardware Unique Key (HUK)} burned into One-Time Programmable (OTP) eFuses during wafer manufacture. Only this HUK-encrypted key blob rests on flash storage; it is cryptographically useless outside that exact physical die.
+  \item \textbf{Biometric \code{HardwareAuthToken} (\code{HAT}) Verification:} The key specification enforces \code{setUserAuthenticationRequired(true)} and \code{setUserAuthenticationParameters(0,} \code{AUTH\_\allowbreak BIOMETRIC\_\allowbreak STRONG)}~\cite{android_biometric}. Setting the timeout parameter to \code{0} disables time-based caching: every single \code{Mac.init(secretKey)} creates a random 64-bit \code{operationHandle} inside StrongBox and blocks execution until \code{BiometricPrompt} delivers a 69-byte \code{HardwareAuthToken} signed inside the Fingerprint TEE Trusted Application using a shared TEE--StrongBox HMAC key burned at boot.
+  \item \textbf{Internal PRF Evaluation:} Once StrongBox validates that the \code{HAT}'s 64-bit challenge matches the active \code{operationHandle}, StrongBox unwraps $\mathit{chipSecret}$ inside its private SRAM, computes $K_A = \mathrm{HMAC\text{-}SHA256}(\mathit{chipSecret}, \text{\code{"seed-wrap-v1"}})$, wipes its internal SRAM buffer, and returns only the 32-byte output $K_A$ across the mailbox bus.
+\end{enumerate}
+
+\subsection{Memory Hierarchy, Garbage Collection, and Deterministic Zeroization}
+
+A subtle vulnerability in hybrid mobile authenticators arises from managed runtime memory management. Flutter's Dart Virtual Machine employs a \textbf{generational copying and compacting Garbage Collector} (a young-generation semi-space scavenger paired with concurrent mark-sweep-compact old-space pages). If plaintext \seed{} or derived private scalars were marshalled across Flutter's \code{MethodChannel} into Dart \code{Uint8List} or immutable \code{String} objects:
+\begin{itemize}[leftmargin=1.6em, itemsep=2pt]
+  \item \textbf{Heap Duplication During Compaction:} Whenever a minor GC cycle promotes live objects from nursery space to old space, the collector copies raw object bytes to a new virtual address without zeroing the vacated nursery cache lines/pages. Overwriting a \code{Uint8List} in Dart later zeroes only the latest copy, leaving residual plaintext \seed{} copies in unallocated heap pages vulnerable to memory-dump forensics.
+  \item \textbf{Immutable String Interning:} JSON strings passing through platform channels create immutable UTF-16/Latin-1 heap allocations that cannot be zeroized in-place at all.
+\end{itemize}
+
+\textbf{VIPP Secret Isolation Boundary.} To eliminate GC residual leakage, VIPP enforces a strict architectural invariant: \textbf{plaintext \seed{}, $K_{\text{wrap}}$, derived ECDSA private scalars $d$, ECDH private scalars $(a, b)$, and pairing session keys never cross \code{MethodChannel} into Dart}. All secret operations execute exclusively inside native Kotlin \code{ByteArray} allocations and are overwritten byte-by-byte via \code{Arrays.fill(buf, 0)} inside \code{try / finally} scopes immediately after cryptographic completion.
+
+\subsection{Cryptographic Primitives and ISA Hardware Acceleration}
+
+Table~\ref{tab:crypto_primitives} summarizes the six cryptographic primitives integrated into VIPP and how modern ARMv8/ARMv9-A Cryptographic Extensions accelerate them on the application processor~\cite{arm_arch, nist_gcm, rfc5869, fips186_5}.
+
+\begin{table}[htbp]
+\centering
+\caption{Cryptographic primitives, specifications, and ARMv9 hardware acceleration in VIPP.}
+\label{tab:crypto_primitives}
+\rowcolors{2}{rowAlt}{white}
+\begin{tabularx}{\textwidth}{l l X}
+\toprule
+\rowcolor{tableNavy}
+\textcolor{white}{\textbf{Primitive}} & \textcolor{white}{\textbf{Standard}} & \textcolor{white}{\textbf{Role in VIPP \& Microarchitectural Execution}} \\
+\midrule
+CSPRNG & Android \code{SecureRandom} & Generates 256-bit master \seed{} seeded by kernel \code{/dev/urandom} \& HW RNG. \\
+HMAC / PRF & FIPS 198-1 / SHA-256 & Evaluates $\mathrm{HMAC}(\mathit{chipSecret}, \mathit{salt})$ inside StrongBox SE private SRAM. \\
+AES-256-GCM & NIST SP 800-38D~\cite{nist_gcm} & Authenticated seed encryption; accelerated by ARMv9 \code{AESE}/\code{AESMC} \& \code{PMULL} GHASH instructions. \\
+HKDF-SHA256 & IETF RFC 5869~\cite{rfc5869} & Domain-separated key \& credential-ID derivation; accelerated by \code{SHA256H}/\code{SHA256SU1}. \\
+ECDSA P-256 & NIST FIPS 186-5~\cite{fips186_5} & Signs WebAuthn assertions (\code{ES256}); constant-structure Montgomery ladder scalar multiplication. \\
+ECDH P-256 & NIST SP 800-56A & Ephemeral key agreement over \code{secp256r1} yielding shared point $Z$ for offline pairing. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Eliminating Modulo Bias via FIPS 186-5 Wide Reduction.} Naive reduction of a 256-bit hash modulo the \code{secp256r1} group order ($n =$ \code{FFFFFFFF00000000\allowbreak FFFFFFFFFFFFFFFF\allowbreak BCE6FAADA7179E84\allowbreak F3B9CAC2FC632551}$_{16}$) introduces statistical bias because $2^{256} \bmod n \neq 0$. Following FIPS~186-5 Appendix~A.2.1~\cite{fips186_5}, \code{Secp256r1KeyDeriver} expands \textbf{48~bytes (384~bits)} via \code{HKDF-Expand} and computes:
+\begin{equation}
+  d = \bigl(\mathrm{OS2IP}(\mathit{okm}_{48}) \bmod (n - 1)\bigr) + 1 \in [1, n - 1],
+  \label{eq:wide_reduction}
+\end{equation}
+reducing statistical distance from uniform over $[1, n-1]$ below $2^{-128}$. Furthermore, public-key recovery $Q = d \cdot G$ is implemented via a \textbf{256-iteration Jacobian projective Montgomery ladder} ($X : Y : Z$ representing affine $(X/Z^2, Y/Z^3) \bmod p$), performing one point addition and one point doubling on every bit $i \in \{255, \dots, 0\}$ regardless of whether bit $i$ of $d$ is $0$ or $1$, avoiding secret-dependent branch divergence and modular inversions inside the loop.
+
+% ============================================================================
+% CHAPTER 4: SYSTEM DESIGN, REGISTRATION PARAMETERS, AND PAIRING PROTOCOL
+% ============================================================================
+\section{System Design, Passkey Parameters, and Pairing Protocol}
+
+\subsection{Clean Architecture and Dual Entry-Point Android Execution Model}
+
+VIPP is engineered using \textbf{Clean Architecture} across both the Flutter user interface~\cite{flutter_docs} and the native Kotlin Android Credential Provider~\cite{android_credman}, illustrated in Fig.~\ref{fig:system_arch}. The technology stack across all layers is detailed in Table~\ref{tab:tech_stack}.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\footnotesize,
+  layer/.style={rectangle, rounded corners=3pt, draw=diagramDark, fill=diagramSoft, minimum width=15.0cm, minimum height=0.82cm, align=center},
+  subbox/.style={rectangle, rounded corners=2pt, draw=diagramBorder, fill=white, minimum width=3.35cm, minimum height=0.95cm, align=center, font=\scriptsize},
+  hwbox/.style={rectangle, rounded corners=3pt, draw=tableNavy, fill=tableNavy, text=white, text width=6.9cm, minimum height=1.0cm, inner sep=4pt, align=center, font=\scriptsize\bfseries},
+  arr/.style={latex-latex, thick, color=diagramDark}
+]
+  \node[layer] (rp) at (0, 5.2) {\textbf{WebAuthn Relying Party} (\code{github.com} / Demo RP) $\Longleftrightarrow$ \textbf{Browser (Brave / Chrome)} $\Longleftrightarrow$ \textbf{Android 14+ Credential Manager}};
+
+  \node[layer, fill=white] (prov) at (0, 4.0) {\textbf{Kotlin System Services:} \code{SeedCredentialProviderService} + \code{VippAutofillService} + Transparent Biometric Activities};
+
+  \node[rectangle, rounded corners=3pt, draw=diagramDark, fill=diagramSoft, minimum width=15.0cm, minimum height=1.65cm] (kcore) at (0, 2.4) {};
+  \node[font=\footnotesize\bfseries, text=diagramDark] at (0, 2.98) {Native Kotlin Cryptographic \& WebAuthn Core (Strict Secret-Isolated RAM Boundary)};
+  \node[subbox] at (-5.4, 2.1) {\textbf{SeedVault}\\60B AES-GCM};
+  \node[subbox] at (-1.8, 2.1) {\textbf{KeyDeriver}\\HKDF + P-256};
+  \node[subbox] at (1.8, 2.1) {\textbf{CeremonyProc}\\CBOR + ES256};
+  \node[subbox] at (5.4, 2.1) {\textbf{PairingManager}\\ECDH + 6-Digit SAS};
+
+  \node[layer, fill=white] (bridge) at (0, 0.9) {\textbf{MethodChannel \code{"passkey/core"}} $\Longleftrightarrow$ \textbf{Flutter Clean Architecture} (\code{BLoC} $\rightarrow$ \code{UseCases} $\rightarrow$ \code{Repositories} + \code{dart:io} WebSocket)};
+
+  \node[hwbox] (ks) at (-3.85, -0.48) {Android Keystore (StrongBox SE / TEE)\\{\normalfont\scriptsize Non-exportable \code{chip\_secret} (\code{timeout=0})}};
+  \node[hwbox, fill=diagramSoft, text=black, draw=diagramBorder] (disk) at (3.85, -0.48) {\textbf{App No-Backup Storage (Plain Metadata Only)}\\{\normalfont\scriptsize \code{encrypted\_seed.bin} (60B), \code{salt}, \code{accounts.json}}};
+
+  \draw[arr] (rp.south) -- (prov.north);
+  \draw[arr] (prov.south) -- (kcore.north);
+  \draw[arr] (kcore.south) -- (bridge.north);
+  \draw[arr] (-3.85, 0.49) -- (ks.north);
+  \draw[arr] (3.85, 0.49) -- (disk.north);
+\end{tikzpicture}%
+}
+\caption{Layered Clean Architecture of the VIPP Android + Flutter authenticator.}
+\label{fig:system_arch}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Implemented software and hardware technology stack in VIPP.}
+\label{tab:tech_stack}
+\rowcolors{2}{rowAlt}{white}
+\begin{tabularx}{\textwidth}{>{\bfseries}l X}
+\toprule
+\rowcolor{tableNavy}
+\textcolor{white}{Architectural Layer} & \textcolor{white}{\textbf{Implemented Modules and Libraries}} \\
+\midrule
+Presentation Layer (Flutter) & \code{flutter\_bloc} (event/state machines), \code{material\_ui}, custom \code{qr} matrix painter, \code{mobile\_scanner} camera sheet \\
+Domain \& Data Layers (Dart) & Pure-Dart Entities, \code{UseCase<Out, In>}, \code{Result<T>}, \code{get\_it} DI, \code{dart:io} \code{HttpServer}/\code{WebSocket} LAN transport \\
+Android System Integration & Kotlin \code{CredentialProviderService} (\code{androidx.credentials:1.5.0}), \code{VippAutofillService}, transparent \code{FragmentActivity} overlays \\
+Hardware Security \& Crypto & Android Keystore \code{HmacSHA256} (StrongBox SE / TEE), \code{BiometricPrompt.CryptoObject(Mac)}, JCA \code{AES/GCM/NoPadding}, RFC~5869 HKDF, FIPS~186-5 P-256 \\
+Verification Testbed & JUnit~4 JVM crypto suite, Flutter loopback WebSocket test suite, zero-dependency Python W3C Demo RP (\code{localhost:8080}), production \code{github.com} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Dual Entry-Point Execution \& OS Binder Mechanics.} A critical systems constraint on Android~14--16 is that when a user taps \textit{``Add a passkey''} inside Chrome or Brave, the OS \code{system\_server} binds directly to \code{SeedCredentialProviderService} in the background \textit{without launching \code{MainActivity} or spinning up a Flutter Engine}. Furthermore, three low-level OS integration invariants were identified and solved during Android~16 deployment:
+\begin{enumerate}[leftmargin=1.8em, itemsep=2pt]
+  \item \textbf{Capability Namespace Matching:} Android's \code{CredentialProviderInfoFactory} filters passkey providers strictly against \code{androidx.credentials.\allowbreak TYPE\_PUBLIC\_KEY\_CREDENTIAL} in \code{credential\_\allowbreak provider\_config.xml}.
+  \item \textbf{Primary Provider Coupling:} Chromium-based browsers (\textit{``Autofill using another service''}) inspect Android's active primary \code{AutofillService} before switching from legacy Google Play Services FIDO2 APIs to native \code{CredentialManager}; bundling \code{VippAutofillService} allows VIPP to register as the primary system provider.
+  \item \textbf{Linux Cgroup Freezer \& \code{oneway} Binder IPC:} \code{ICredentialProviderService} uses asynchronous \code{oneway} Binder transactions. Aggressive OEM power managers (such as Xiaomi HyperOS \code{SmartPower}) freeze background app processes inside the Linux cgroup freezer within 3~seconds of backgrounding, causing \code{oneway} Binder packets to buffer in the kernel past \code{CredentialManager}'s 10.0-second timeout unless unrestricted background execution and autostart exemptions are granted.
+\end{enumerate}
+
+\subsection{Complete WebAuthn Passkey Registration and Assertion Parameters}
+
+When a website such as \code{github.com} initiates passkey registration via \code{navigator.\allowbreak credentials.\allowbreak create()}, the browser forwards W3C \code{PublicKeyCredential\allowbreak CreationOptions} JSON~\cite{webauthn3} alongside verified caller metadata (\code{CallingAppInfo}) to VIPP. Every input parameter processed by \code{WebAuthnCeremonyProcessor} is documented in Table~\ref{tab:webauthn_reg_params}.
+
+\begin{table}[htbp]
+\centering
+\caption{Complete W3C WebAuthn registration input parameters processed by VIPP.}
+\label{tab:webauthn_reg_params}
+\rowcolors{2}{rowAlt}{white}
+\begin{tabularx}{\textwidth}{l l X}
+\toprule
+\rowcolor{tableNavy}
+\textcolor{white}{\textbf{Parameter}} & \textcolor{white}{\textbf{Type}} & \textcolor{white}{\textbf{Cryptographic \& Protocol Role in VIPP}} \\
+\midrule
+\code{rp.id} & String & Effective domain (e.g., \code{"github.com"}); normalized to lowercase, hashed into 32B \code{rpIdHash}, and bound into HKDF \code{info}. \\
+\code{rp.name} & String & Human-readable RP display title stored in non-secret picker metadata. \\
+\code{user.id} & ByteArray ($\le$64B) & Immutable opaque account handle (\code{userHandle}); bound into HKDF \code{info} so multiple accounts on one domain derive distinct keys. \\
+\code{user.name} & String & Account identifier (e.g., \code{"Priyanshu912o"}) displayed in Android's passkey picker sheet during discoverable sign-in. \\
+\code{challenge} & ByteArray ($\ge$16B) & Fresh server CSPRNG nonce preventing replay; embedded in \code{clientDataJSON}. \\
+\code{pubKeyCredParams} & Array of \code{(type, alg)} & Accepted COSE algorithms; VIPP verifies \code{alg = -7} (\code{ES256}) is accepted. \\
+\code{authenticatorSelection} & Object & Specifies \code{residentKey = "required"} (discoverable passkey) and \code{userVerification = "required"}. \\
+\code{excludeCredentials} & Array of IDs & Previously registered credential IDs; if VIPP's deterministic \code{credId} matches, VIPP aborts with WebAuthn \code{InvalidStateError}. \\
+\code{attestation} & String & Requested attestation conveyance; VIPP returns privacy-preserving \code{"none"} attestation. \\
+\code{clientDataHash} & ByteArray (32B) & Optional SHA-256 digest of \code{clientDataJSON} pre-computed by privileged browsers verified via SHA-256 APK signing certificate allowlist. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+To return a standard-compliant credential without vendor changes, VIPP constructs the binary \code{authenticatorData} buffer and canonical CBOR~\cite{rfc8949} \code{COSE\_Key}~\cite{rfc9052} according to the exact byte layout shown in Fig.~\ref{fig:authdata_layout}, with the 8-bit \code{flags} register specified in Table~\ref{tab:authdata_flags}.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\scriptsize,
+  field/.style={rectangle, draw=diagramDark, thick, fill=diagramSoft, minimum height=1.15cm, align=center},
+  cose/.style={rectangle, draw=tableNavy, thick, fill=tableNavy, text=white, minimum height=1.15cm, align=center, font=\scriptsize\bfseries}
+]
+  \node[field, minimum width=2.4cm] (rph) at (0,0) {\textbf{rpIdHash}\\$\mathrm{SHA256}(\mathit{rpId})$\\(32 Bytes)};
+  \node[field, minimum width=1.25cm, right=0pt of rph] (flg) {\textbf{flags}\\\code{0x5D}\\(1 Byte)};
+  \node[field, minimum width=1.65cm, right=0pt of flg] (cnt) {\textbf{signCount}\\\code{0x00000000}\\(4 Bytes BE)};
+  \node[field, minimum width=1.95cm, right=0pt of cnt, fill=white] (aag) {\textbf{AAGUID}\\$16\times\code{0x00}$\\(16 Bytes)};
+  \node[field, minimum width=1.35cm, right=0pt of aag, fill=white] (clen) {\textbf{idLen}\\\code{0x0020}\\(2 Bytes)};
+  \node[field, minimum width=2.15cm, right=0pt of clen, fill=white] (cid) {\textbf{credentialId}\\HKDF-derived\\(32 Bytes)};
+  \node[cose, minimum width=2.45cm, right=0pt of cid] (cpk) {COSE\_Key\\CBOR ES256\\($\approx$77 Bytes)};
+
+  \draw[decorate, decoration={brace, amplitude=5pt, mirror}, thick, color=snuBlue]
+    (rph.south west) -- (cnt.south east) node[midway, below=6pt, align=center, font=\scriptsize\bfseries, text=snuBlue] {Base \code{authData} (37 Bytes)\\{\normalfont\scriptsize Present in Registration \& Login}};
+  \draw[decorate, decoration={brace, amplitude=5pt, mirror}, thick, color=tableNavy]
+    (aag.south west) -- (cpk.south east) node[midway, below=6pt, align=center, font=\scriptsize\bfseries, text=tableNavy] {\code{attestedCredentialData}\\{\normalfont\scriptsize Registration Only (\code{AT = 1})}};
+\end{tikzpicture}%
+}
+\caption{Byte-level memory layout of WebAuthn \code{authenticatorData} constructed by VIPP.}
+\label{fig:authdata_layout}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Bit-level specification of the 1-byte \code{authenticatorData} flags register in VIPP.}
+\label{tab:authdata_flags}
+\rowcolors{2}{rowAlt}{white}
+\begin{tabularx}{\textwidth}{l l l X}
+\toprule
+\rowcolor{tableNavy}
+\textcolor{white}{\textbf{Bit}} & \textcolor{white}{\textbf{Mask}} & \textcolor{white}{\textbf{Flag}} & \textcolor{white}{\textbf{Value \& Protocol Semantics in VIPP}} \\
+\midrule
+Bit 0 & \code{0x01} & \code{UP} (User Present) & \code{1} --- Set after user interaction on the Android prompt. \\
+Bit 1 & \code{0x02} & \code{RFU1} & \code{0} --- Reserved for future use. \\
+Bit 2 & \code{0x04} & \code{UV} (User Verified) & \code{1} --- Set strictly after hardware \code{BiometricPrompt} succeeds. \\
+Bit 3 & \code{0x08} & \code{BE} (Backup Eligible) & \code{1} --- Declares credential is multi-device portable per WebAuthn L3. \\
+Bit 4 & \code{0x10} & \code{BS} (Backup State) & \code{1} --- Signals portable credential state consistent across paired devices. \\
+Bit 5 & \code{0x20} & \code{RFU2} & \code{0} --- Reserved for future use. \\
+Bit 6 & \code{0x40} & \code{AT} (Attested Data) & \code{1} on Registration (\code{flags = 0x5D}); \code{0} on Assertion (\code{flags = 0x1D}). \\
+Bit 7 & \code{0x80} & \code{ED} (Extensions) & \code{0} --- No authenticator extension CBOR map appended. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Inside \code{attestedCredentialData}, \code{CborEncoder} serializes the affine public point $(x, y) = d \cdot G$ as a CTAP2 canonical CBOR map sorted strictly by unsigned encoded key bytes:
+\begin{equation}
+  \mathrm{COSE\_Key}_{\text{ES256}} = \{1 \mapsto 2\ (\text{EC2}),\ 3 \mapsto -7\ (\text{ES256}),\ -1 \mapsto 1\ (\text{P-256}),\ -2 \mapsto x_{32},\ -3 \mapsto y_{32}\},
+  \label{eq:cose_key}
+\end{equation}
+where encoded integer keys \code{0x01}, \code{0x03}, \code{0x20}, \code{0x21}, \code{0x22} satisfy strict bytewise lexicographic ordering~\cite{rfc8949}. The outer \code{attestationObject} encodes \code{\{"fmt": "none", "attStmt": \{\}, "authData": <bstr>\}}.
+
+\subsection{Application Workflow and Five-Phase Credential Lifecycle}
+
+The VIPP Flutter application exposes four tabs---\textbf{Vault} (hardware status, StrongBox verification probe, system provider activation), \textbf{Passkeys} (searchable non-secret account metadata directory), \textbf{Pair Device} (QR sender, camera receiver, 6-digit SAS verification, pairing audit log), and \textbf{Evaluation} (multi-iteration latency microbenchmark and live telemetry export)---preceded by an onboarding screen offering either fresh Device~A vault creation or direct Device~B QR import.
+
+The end-to-end cryptographic lifecycle across setup, registration, and login is depicted in Fig.~\ref{fig:three_phase_flow}, formalized in Eqs.~\eqref{eq:wrap_key}--\eqref{eq:login_sig}, and illustrated with concrete values in Table~\ref{tab:worked_example}.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\scriptsize,
+  hdr/.style={rectangle, rounded corners=3pt, fill=tableNavy, text=white, minimum width=3.9cm, minimum height=0.68cm, align=center, font=\footnotesize\bfseries},
+  pbox/.style={rectangle, rounded corners=2pt, draw=diagramBorder, fill=diagramSoft, text width=3.65cm, minimum height=0.82cm, inner sep=4pt, align=left},
+  arr/.style={-{Stealth[length=2mm]}, semithick, color=diagramDark}
+]
+  % Column 1: Phase 1
+  \node[hdr] (h1) at (0, 0) {Phase 1: Setup (Device A)};
+  \node[pbox, below=0.25cm of h1] (s1) {\textbf{1. Generate \seed{}}\\CSPRNG $\rightarrow$ 32-byte \seed{}};
+  \node[pbox, below=0.22cm of s1] (s2) {\textbf{2. Hardware PRF}\\Biometric \code{HAT} $\rightarrow$ StrongBox computes $K_A = \mathrm{HMAC}(\mathit{chipSecret}_A, \mathit{salt})$};
+  \node[pbox, below=0.22cm of s2] (s3) {\textbf{3. Seal at Rest}\\$\mathrm{AES\text{-}GCM}(K_A, \seed{}) \rightarrow$ 60B blob};
+  \node[pbox, below=0.22cm of s3] (s4) {\textbf{4. Persist \& Zeroize}\\Save 60B blob + \code{salt}; wipe \seed{} \& $K_A$};
+
+  % Column 2: Phase 2
+  \node[hdr] (h2) at (4.45, 0) {Phase 2: Registration};
+  \node[pbox, below=0.25cm of h2] (r1) {\textbf{5. Unwrap \seed{}}\\Biometric $\rightarrow K_A \rightarrow$ decrypt 60B blob};
+  \node[pbox, below=0.22cm of r1] (r2) {\textbf{6. Derive Site Key \& ID}\\48B HKDF$(\seed{}, \mathit{rpId}, \mathit{uid}) \rightarrow (d, \mathit{credId})$};
+  \node[pbox, below=0.22cm of r2] (r3) {\textbf{7. Build Attestation}\\$pk = d \cdot G \rightarrow$ CBOR \code{COSE\_Key}};
+  \node[pbox, below=0.22cm of r3] (r4) {\textbf{8. Return \& Zeroize}\\Send $pk$ to RP; wipe \seed{} \& $d$};
+
+  % Column 3: Phase 3
+  \node[hdr] (h3) at (8.9, 0) {Phase 3 / 5: Login (A or B)};
+  \node[pbox, below=0.25cm of h3] (l1) {\textbf{9. Receive Challenge}\\RP sends fresh 32B \code{challenge}};
+  \node[pbox, below=0.22cm of l1] (l2) {\textbf{10. Re-derive Identical $d$}\\Device A ($K_A$) or B ($K_B$) unwraps \seed{} $\rightarrow$ same $(d, \mathit{credId})$};
+  \node[pbox, below=0.22cm of l2] (l3) {\textbf{11. Sign Assertion}\\$\gamma = \mathrm{ECDSA.Sign}(d, \mathit{authData} \parallel h)$};
+  \node[pbox, below=0.22cm of l3] (l4) {\textbf{12. Verify \& Zeroize}\\Wipe \seed{} \& $d$; RP verifies with $pk$};
+
+  \draw[arr] (h1) -- (s1); \draw[arr] (s1) -- (s2); \draw[arr] (s2) -- (s3); \draw[arr] (s3) -- (s4);
+  \draw[arr] (h2) -- (r1); \draw[arr] (r1) -- (r2); \draw[arr] (r2) -- (r3); \draw[arr] (r3) -- (r4);
+  \draw[arr] (h3) -- (l1); \draw[arr] (l1) -- (l2); \draw[arr] (l2) -- (l3); \draw[arr] (l3) -- (l4);
+\end{tikzpicture}%
+}
+\caption{Cryptographic lifecycle across device setup, WebAuthn registration, and everyday sign-in.}
+\label{fig:three_phase_flow}
+\end{figure}
+
+During \textbf{Phase~1 (One-Time Setup)}, Device~A generates $\seed{} \leftarrow \mathrm{CSPRNG}(32)$, unlocks StrongBox via fingerprint to evaluate
+\begin{equation}
+  K_A = \mathrm{HMAC\text{-}SHA256}(\mathit{chipSecret}_A,\ \text{\code{"seed-wrap-v1"}}),
+  \label{eq:wrap_key}
+\end{equation}
+and seals the master secret using a random 96-bit nonce $\mathit{iv}_{12}$:
+\begin{equation}
+  (\mathit{iv}_{12}, c_{32}, \mathit{tag}_{16}) = \mathrm{AES256\text{-}GCM.Enc}(K_A, \seed{}),
+  \label{eq:seed_enc}
+\end{equation}
+writing the 60-byte concatenation $\mathit{iv}_{12} \parallel c_{32} \parallel \mathit{tag}_{16}$ to \code{encrypted\_seed.bin} and wiping $\seed{}$ and $K_A$.
+
+During \textbf{Phase~2 (Registration)}, VIPP unwraps $\seed{}$ and derives both the deterministic 32-byte credential ID and 384-bit intermediate keying material scoped to $(\mathit{rpId}, \mathit{userHandle})$:
+\begin{equation}
+  \mathit{credId} = \mathrm{HKDF\text{-}SHA256}\bigl(\seed{},\ \text{\code{"vipp-cred-id-v1"}},\ \text{\code{"cred:"}} \parallel \mathit{rpId} \parallel \text{\code{":"}} \parallel \mathit{u}_{\text{b64}},\ 32\bigr),
+  \label{eq:cred_id}
+\end{equation}
+\begin{equation}
+\begin{aligned}
+  \mathit{okm}_{48} &= \mathrm{HKDF\text{-}SHA256}\bigl(\seed{},\ \text{\code{"vipp-ecdsa-p256-v1"}},\ \text{\code{"key:"}} \parallel \mathit{rpId} \parallel \text{\code{":"}} \parallel \mathit{u}_{\text{b64}},\ 48\bigr), \\
+  d &= \bigl(\mathrm{OS2IP}(\mathit{okm}_{48}) \bmod (n - 1)\bigr) + 1,
+\end{aligned}
+  \label{eq:site_priv}
+\end{equation}
+computes the public point $pk = d \cdot G$, transmits only $(pk, \mathit{credId})$ inside the WebAuthn attestation response, persists non-secret picker metadata $(\mathit{rpId}, \mathit{userName}, \mathit{u}_{\text{b64}}, \mathit{credId})$, and zeroizes $\seed{}$ and $d$.
+
+During \textbf{Phase~3 / Phase~5 (Authentication)}, either Device~A (via $K_A$) or paired Device~B (via $K_B$) unwraps $\seed{}$, re-derives the identical scalar $d$ from Eq.~\eqref{eq:site_priv}, signs the assertion payload
+\begin{equation}
+  \gamma = \mathrm{ECDSA.Sign}_{d}\bigl(\mathit{authData} \parallel \mathrm{SHA\text{-}256}(\mathit{clientDataJSON})\bigr),
+  \label{eq:login_sig}
+\end{equation}
+zeroizes $\seed{}$ and $d$, and returns $\gamma$ to the relying party.
+
+\begin{table}[htbp]
+\centering
+\caption{Concrete walkthrough values across the credential lifecycle (illustrative truncated hex).}
+\label{tab:worked_example}
+\rowcolors{2}{rowAlt}{white}
+\begin{tabularx}{\textwidth}{l l X}
+\toprule
+\rowcolor{tableNavy}
+\textcolor{white}{\textbf{Artifact}} & \textcolor{white}{\textbf{Sample Value}} & \textcolor{white}{\textbf{Storage \& Security Disposition}} \\
+\midrule
+Master \seed{} & \code{a91f3b7e...d8f2a7c3} (32B) & Ephemeral in Kotlin RAM only; zeroized after each ceremony. \\
+Wrapping key $K_A$ & \code{7c2e91fa...44b0} (32B) & Recomputed via StrongBox PRF; never written to flash. \\
+\code{encrypted\_seed.bin} & \code{8ac0f3e9...b61d} (60B) & Stored on disk (\code{12B IV + 32B CT + 16B tag}); useless without $K_A$. \\
+Derived scalar $d$ & \code{d84af019...7e22} (32B) & Deterministic from $(\seed{}, \text{\code{"github.com"}}, \mathit{uid})$; never stored. \\
+Public key $(x, y)$ & \code{04:b7e2a1...9fd4} (65B) & Encoded as CBOR \code{COSE\_Key} and stored by GitHub. \\
+Assertion $\gamma$ & \code{30450221...88c2} (DER) & Validated by GitHub against stored public key. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Offline Seed-Sharing Security Protocol and MITM Threat Analysis}
+
+To provision Device~B with zero cloud servers and zero Google Play Services libraries, VIPP executes a two-channel pairing protocol combining an \textbf{optical out-of-band channel} (Device~A's display $\rightarrow$ Device~B's camera) with a \textbf{local TCP/WebSocket channel} over shared Wi-Fi or Device~A's offline WPA2/WPA3 Mobile Hotspot. The complete handshake and dual-SAS barrier implemented in \code{PairingRepositoryImpl} and \code{PairingSessionManager} are shown in Fig.~\ref{fig:pairing_seq}.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\scriptsize,
+  actor/.style={rectangle, rounded corners=3pt, fill=tableNavy, text=white, minimum width=4.2cm, minimum height=0.72cm, align=center, font=\footnotesize\bfseries},
+  box/.style={rectangle, rounded corners=2pt, draw=diagramBorder, fill=diagramSoft, inner sep=3.5pt, align=center},
+  msg/.style={-{Stealth[length=2.2mm]}, thick, color=diagramDark}
+]
+  \node[actor] (devA) at (0, 0) {Device A (Holds Vault)};
+  \node[actor] (devB) at (8.2, 0) {Device B (New Device)};
+
+  \draw[dashed, color=gray] (0, -0.4) -- (0, -7.8);
+  \draw[dashed, color=gray] (8.2, -0.4) -- (8.2, -7.8);
+
+  \node[box] at (0, -0.95) {1. Gen ephemeral $(a, A_{\text{pub}} = aG)$, $\mathit{sid}$; bind local WS};
+  \draw[msg] (0.2, -1.65) -- node[above, font=\scriptsize\bfseries, text=snuBlue] {2. Optical QR Scan: \code{vipp://pair?ws=...\&sid=\dots\&apub=$A_{\text{pub}}$}} (8.0, -1.65);
+
+  \node[box] at (8.2, -2.3) {3. Gen $(b, B_{\text{pub}} = bG)$; compute $Z = b \cdot A_{\text{pub}}$};
+  \draw[msg] (8.0, -3.0) -- node[above, font=\scriptsize] {4. Local WebSocket \code{HELLO \{sid, $B_{\text{pub}}$, deviceName\}}} (0.2, -3.0);
+
+  \node[box] at (0, -3.7) {5. Validate $B_{\text{pub}}$ on P-256; $Z = a \cdot B_{\text{pub}}$; $K_s, \mathit{SAS}$};
+  \node[box] at (8.2, -3.7) {Derive identical $K_s$ \& 6-digit $\mathit{SAS}$};
+
+  \draw[latex-latex, thick, dashed, color=snuBlue] (0.2, -4.55) -- node[fill=white, inner sep=2pt, font=\scriptsize\bfseries, text=snuBlue] {6. Dual Human Check: Confirm matching 6-digit $\mathit{SAS}$ + \code{SAS\_CONFIRMED} $\times 2$} (8.0, -4.55);
+
+  \node[box] at (0, -5.35) {7. BiometricPrompt $\rightarrow$ Unwrap \seed{} $\rightarrow$ Encrypt + Zeroize};
+  \draw[msg] (0.2, -6.1) -- node[above, font=\scriptsize\bfseries] {8. \code{ENCRYPTED\_VAULT}: $\mathrm{AES\text{-}GCM}_{K_s}(\seed{} \parallel \mathit{accounts},\ \mathit{aad}=\mathit{sid})$} (8.0, -6.1);
+
+  \node[box] at (8.2, -6.85) {9. Verify GCM tag $\rightarrow$ BiometricPrompt $\rightarrow$ Seal with $K_B$ + Zeroize};
+  \draw[msg] (8.0, -7.55) -- node[above, font=\scriptsize] {10. \code{PAIR\_ACK \{success: true\}} $\rightarrow$ Close Server} (0.2, -7.55);
+\end{tikzpicture}%
+}
+\caption{Hardened offline pairing protocol with transcript-bound 6-digit SAS and dual confirmation barrier.}
+\label{fig:pairing_seq}
+\end{figure}
+
+Mathematically, once Device~A and Device~B exchange ephemeral uncompressed points $A_{\text{pub}}, B_{\text{pub}} \in E(\mathbb{F}_p)$ (explicitly checking the curve equation $y^2 \equiv x^3 - 3x + b \pmod p$ in \code{EcdhSasEngine} to prevent invalid-curve attacks), both sides compute the shared ECDH x-coordinate $Z = x(a \cdot B_{\text{pub}}) = x(b \cdot A_{\text{pub}})$ and derive two domain-separated outputs via RFC~5869 HKDF:
+\begin{equation}
+  K_{\text{session}} = \mathrm{HKDF\text{-}SHA256}\bigl(Z,\ \mathit{salt} = \mathit{sid},\ \mathit{info} = \text{\code{"vipp-pair-aes-v1"}},\ 32\bigr),
+  \label{eq:pair_key}
+\end{equation}
+\begin{equation}
+  \mathit{SAS}_6 = \Bigl(\mathrm{UInt31}\bigl(\mathrm{HKDF\text{-}SHA256}(Z,\ \mathit{sid},\ \text{\code{"vipp-pair-sas-v1:"}} \parallel A_{\text{pub}} \parallel B_{\text{pub}},\ 4)\bigr)\Bigr) \bmod 10^6.
+  \label{eq:pair_sas}
+\end{equation}
+
+\textbf{Security Analysis Against Network Adversaries:}
+\begin{itemize}[leftmargin=1.6em, itemsep=2pt]
+  \item \textbf{Passive Wi-Fi Eavesdropper ($2^{128}$ Security):} Observing $A_{\text{pub}}$, $B_{\text{pub}}$, and the \code{ENCRYPTED\_VAULT} frame yields no information about $K_{\text{session}}$ under the Elliptic-Curve Decisional Diffie--Hellman hardness assumption on \code{secp256r1}.
+  \item \textbf{Active Local MITM Key Substitution ($10^{-6}$ Single-Shot Detection):} Because $A_{\text{pub}}$ travels optically from Device~A's screen to Device~B's camera, a remote network attacker on the Wi-Fi subnet \textit{cannot} alter $A_{\text{pub}}$. If an active attacker races Device~B and injects a rogue $M_{\text{pub}}$ in the WebSocket \code{HELLO} frame, Device~A computes $Z_{AM} = a \cdot M_{\text{pub}}$ and transcript $(A_{\text{pub}} \parallel M_{\text{pub}})$, whereas Device~B computes $Z_{AB} = b \cdot A_{\text{pub}}$ and transcript $(A_{\text{pub}} \parallel B_{\text{pub}})$, yielding independent 6-digit codes. Because \code{WebSocketPairingTransport} enforces a strict single-connection gate per fresh 128-bit $\mathit{sid}$ (\code{HTTP 403} on concurrent sockets) and $(a, A_{\text{pub}})$ is generated fresh per session, offline key grinding is impossible and an active attacker has at most a single $10^{-6}$ blind collision probability.
+  \item \textbf{Deferred Unwrap \& Receiver Pre-SAS Guard:} Device~A does \textit{not} invoke \code{BiometricPrompt} or unwrap \seed{} until \textit{both} devices confirm the SAS match, and Device~B immediately aborts with a security violation if an \code{ENCRYPTED\_VAULT} frame arrives prior to local SAS confirmation.
+  \item \textbf{Ciphertext Tampering Rejection:} Binding $\mathit{aad} = \mathit{sid}$ in \code{AES-256-GCM} guarantees that any bit-flip in the 12-byte IV, ciphertext, or 16-byte tag raises \code{AEADBadTagException} prior to Keystore sealing on Device~B.
+\end{itemize}
+
+\subsection{Core Procedures in Pseudo-Code}
+
+Following the notation of CASPER~\cite{casper2025}, the four core procedures implemented in VIPP's Kotlin engine are stated concisely below with explicit zeroization:
+\begin{small}
+\begin{verbatim}
+Procedure 4.1 Setup(Device A):
+  1: SEED <- CSPRNG(32)
+  2: K_A  <- StrongBoxPRF_Biometric(chipSecret_A, "seed-wrap-v1")
+  3: (iv, ct, tag) <- AES256_GCM.Enc(K_A, SEED)
+  4: Persist(iv || ct || tag, vaultHeader) ; Zeroize(SEED, K_A)
+
+Procedure 4.2 Register(rpId, userId, challenge, origin):
+  1: K_A  <- StrongBoxPRF_Biometric(chipSecret_A, salt)
+  2: SEED <- AES256_GCM.Dec(K_A, encryptedSeed60)
+  3: credId <- HKDF_SHA256(SEED, "vipp-cred-id-v1", "cred:"||rpId||":"||userId, 32)
+  4: okm48  <- HKDF_SHA256(SEED, "vipp-ecdsa-p256-v1", "key:"||rpId||":"||userId, 48)
+  5: d <- (OS2IP(okm48) mod (n - 1)) + 1 ; (x, y) <- MontgomeryLadder(d, G)
+  6: Zeroize(SEED, K_A, okm48, d)
+  7: Return WebAuthnAttestation("none", authData(rpId, 0x5D, 0, credId, COSE(x, y)))
+
+Procedure 4.3 Login(rpId, userId, clientDataHash):
+  1: K_dev <- StrongBoxPRF_Biometric(chipSecret_dev, salt)
+  2: SEED  <- AES256_GCM.Dec(K_dev, encryptedSeed60)
+  3: d     <- DeriveScalar(SEED, rpId, userId)
+  4: sig   <- ECDSA_SHA256.Sign(d, authData(rpId, 0x1D, 0) || clientDataHash)
+  5: Zeroize(SEED, K_dev, d) ; Return WebAuthnAssertion(sig)
+
+Procedure 4.4 Pair(Device A -> Device B):
+  1: A: (a, A_pub) <- ECDH_Gen() ; DisplayQR(wsUrl, sid, A_pub)
+  2: B: ScanQR -> Gen (b, B_pub) ; Z <- b * A_pub ; Send HELLO(sid, B_pub)
+  3: Both: K_s <- HKDF(Z, sid, "vipp-pair-aes-v1")
+           SAS <- HKDF(Z, sid, "vipp-pair-sas-v1:" || A_pub || B_pub) mod 10^6
+  4: Require UserConfirm(SAS) on A AND UserConfirm(SAS) on B
+  5: A: Unwrap SEED via K_A -> Send AES256_GCM.Enc(K_s, SEED||accts, aad=sid)
+        Zeroize(SEED, K_A, K_s)
+  6: B: VerifyTag & Dec -> Seal SEED under StrongBox K_B ; Zeroize(SEED, K_B, K_s)
+\end{verbatim}
+\end{small}
+
+% ============================================================================
+% CHAPTER 5: EXPERIMENTAL EVALUATION AND RESULTS
+% ============================================================================
+\section{Experimental Evaluation, Results, and Architectural Observations}
+
+\subsection{Experimental Setup and Physical Hardware Testbed}
+
+The VIPP prototype was evaluated across three test tiers: (1)~deterministic JVM cryptographic and protocol unit suites (RFC~5869 test vectors, P-256 scalar/signature verification, 1-bit GCM tamper rejection, and MITM SAS divergence); (2)~a zero-dependency Python W3C WebAuthn Relying Party server (\code{demo\_rp/}) testing \code{ES256} verification and challenge-replay rejection; and (3)~end-to-end physical hardware testing on commercial smartphones against live production domains~\cite{passkeys_dir} (\code{github.com}). The physical testbed specifications are listed in Table~\ref{tab:testbed}.
+
+\begin{table}[htbp]
+\centering
+\caption{Physical hardware testbed used for empirical evaluation and cross-OEM pairing.}
+\label{tab:testbed}
+\rowcolors{2}{rowAlt}{white}
+\begin{tabularx}{\textwidth}{>{\bfseries}l X X}
+\toprule
+\rowcolor{tableNavy}
+\textcolor{white}{Parameter} & \textcolor{white}{\textbf{Device A (Primary Originator)}} & \textcolor{white}{\textbf{Device B (Paired Receiver)}} \\
+\midrule
+Device Model & Xiaomi POCO F6 (\code{24069PC21I}) & Samsung Galaxy M35 5G (\code{SM-M356B}) \\
+SoC / ISA & Qualcomm Snapdragon 8s Gen 3 (\code{SM8635}, ARMv9.2-A) & Samsung Exynos 1380 (ARMv8.2-A) \\
+OS Version & Android 16 (API 36, HyperOS) & Android 14 / 15 (One UI) \\
+Hardware Keystore & \textbf{StrongBox SE} (Qualcomm SPU active) & Hardware-backed Keystore TEE / SE \\
+Browser Tested & Brave Browser (Chromium CredMan 3P mode) & Chromium-based Android Browser \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Microbenchmark Latency Breakdown and Computer Architecture Analysis}
+
+Using the built-in \code{BenchmarkRunner} on Device~A (\code{SM8635} with StrongBox SE active), 50 consecutive iterations of seed unwrapping, FIPS~186-5 HKDF P-256 key derivation across distinct domains, and \code{SHA256withECDSA} assertion signing were measured using \code{System.nanoTime()}. Table~\ref{tab:bench_results} presents the measured stage-by-stage latencies alongside the CASPER baseline~\cite{casper2025}, and Fig.~\ref{fig:latency_bar} visualizes the microarchitectural latency distribution across hardware execution domains.
+
+\begin{table}[htbp]
+\centering
+\caption{Measured 50-run cryptographic latency and storage footprint on POCO F6 (\code{SM8635}, StrongBox SE) vs.\ CASPER~\cite{casper2025}.}
+\label{tab:bench_results}
+\rowcolors{2}{rowAlt}{white}
+\begin{tabularx}{\textwidth}{Y r r}
+\toprule
+\rowcolor{tableNavy}
+\textcolor{white}{\textbf{Evaluation Metric}} & \textcolor{white}{\textbf{VIPP (50-run Avg)}} & \textcolor{white}{\textbf{CASPER~\cite{casper2025}}} \\
+\midrule
+Keystore PRF HMAC (\code{chip\_secret} in StrongBox SE) & 62.005 ms & --- \\
+AES-256-GCM Seed Unwrap (60-byte blob + tag check) & 0.118 ms & --- \\
+HKDF-SHA256 + P-256 Key Derivation (48B wide mod) & 9.077 ms & 224.000 ms (PBKDF2) \\
+ECDSA P-256 (\code{ES256}) Assertion Signature & 0.167 ms & --- \\
+\textbf{CPU-Only Cryptographic Execution Subtotal} & \textbf{9.362 ms} & --- \\
+\textbf{Total Login Ceremony Cryptographic Overhead} & \textbf{71.367 ms} & \textbf{+36.000 ms} \\
+\textbf{Persistent Vault Storage Footprint} & \textbf{60 bytes (local, 0 cloud)} & \textbf{13.86 GB / 1M users} \\
+\textbf{Hardware Security Module Backing} & \textbf{StrongBox SE (Qualcomm SPU)} & Cloud PMS + Client \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.96\textwidth}{!}{%
+\begin{tikzpicture}[font=\footnotesize]
+  % Proportional horizontal stacked breakdown + comparison bars
+  \node[anchor=east, font=\scriptsize\bfseries] at (-0.2, 2.2) {StrongBox PRF HMAC};
+  \fill[tableNavy] (0, 1.98) rectangle (7.44, 2.42);
+  \node[anchor=west, font=\scriptsize] at (7.55, 2.2) {\textbf{62.005 ms} (86.88\% --- Off-CPU SPU Mailbox + \code{HAT} Verify)};
+
+  \node[anchor=east, font=\scriptsize\bfseries] at (-0.2, 1.45) {HKDF + P-256 Ladder};
+  \fill[snuBlue] (0, 1.23) rectangle (1.09, 1.67);
+  \node[anchor=west, font=\scriptsize] at (1.20, 1.45) {\textbf{9.077 ms} (12.72\% --- 256-bit Jacobian Montgomery Ladder)};
+
+  \node[anchor=east, font=\scriptsize\bfseries] at (-0.2, 0.70) {ECDSA P-256 Sign};
+  \fill[snuBlue!70] (0, 0.48) rectangle (0.12, 0.92);
+  \node[anchor=west, font=\scriptsize] at (0.22, 0.70) {\textbf{0.167 ms} (0.23\% --- Native BoringSSL/Conscrypt C Assembly)};
+
+  \node[anchor=east, font=\scriptsize\bfseries] at (-0.2, -0.05) {AES-256-GCM Unwrap};
+  \fill[snuBlue!50] (0, -0.27) rectangle (0.10, 0.17);
+  \node[anchor=west, font=\scriptsize] at (0.22, -0.05) {\textbf{0.118 ms} (0.17\% --- ARMv9 \code{AESE}/\code{AESMC} + \code{PMULL} GHASH)};
+
+  \draw[thick, color=gray!70] (0, -0.45) -- (8.8, -0.45);
+  \draw[thick, color=gray!70] (0, -0.45) -- (0, 2.6);
+\end{tikzpicture}%
+}
+\caption{Microarchitectural latency decomposition of the 71.367~ms login ceremony on Qualcomm \code{SM8635} StrongBox hardware.}
+\label{fig:latency_bar}
+\end{figure}
+
+\textbf{Architectural Interpretation of the Latency Profile:}
+\begin{enumerate}[leftmargin=1.8em, itemsep=2pt]
+  \item \textbf{Off-Core StrongBox Bus Overhead (62.005~ms = 86.88\%):} Nearly 87\% of total ceremony time is spent in the single StrongBox \code{Mac.doFinal} call. Unlike the 3.0~GHz Cortex-X4 application core, Qualcomm's SPU Secure Element executes on an isolated, side-channel-hardened microcontroller across a serialized hardware mailbox, validating the 69-byte biometric \code{HardwareAuthToken}, unwrapping $\mathit{chipSecret}$ under the eFuse HUK, and evaluating \code{HmacSHA256}. Even with this physical SE isolation cost, 71.367~ms remains well below the 100~ms human threshold for instantaneous interaction.
+  \item \textbf{ARMv9 ISA Acceleration in RAM (0.118~ms AES-GCM \& 0.167~ms ECDSA):} Once the 32-byte wrapping key reaches main RAM, decrypting and authenticating the 60-byte seed takes just \textbf{118~$\mu$s} because ARMv9's \code{AESE}/\code{AESMC} single-cycle round instructions and \code{PMULL} 64-bit polynomial multipliers execute AES-GCM in hardware registers. Similarly, native Conscrypt/BoringSSL ECDSA signing completes in \textbf{167~$\mu$s}.
+  \item \textbf{$24.7\times$ Faster Key Derivation than CASPER (9.077~ms vs.\ 224.0~ms):} Because CASPER stretches a low-entropy human secret via thousands of PBKDF2-SHA256 rounds (224~ms), whereas VIPP's \seed{} already possesses 256~bits of CSPRNG hardware entropy, a single RFC~5869 HKDF pass plus our 256-step \code{BigInteger} Montgomery ladder completes in 9.077~ms.
+\end{enumerate}
+
+\subsection{End-to-End Real-World Ceremony Telemetry (\code{github.com} \& Cross-OEM Pairing)}
+
+Table~\ref{tab:live_telemetry} reports live production ceremonies captured on the physical devices, including passkey registration and discoverable sign-in on \textbf{\code{github.com}} (account \code{Priyanshu912o}) and offline cross-OEM vault migration from the Xiaomi POCO~F6 to a \textbf{Samsung Galaxy M35~5G (\code{SM-M356B})}.
+
+\begin{table}[htbp]
+\centering
+\caption{Live production ceremony telemetry recorded on Device~A (\code{github.com} and cross-OEM Samsung pairing).}
+\label{tab:live_telemetry}
+\rowcolors{2}{rowAlt}{white}
+\begin{tabularx}{\textwidth}{l Y r r r r}
+\toprule
+\rowcolor{tableNavy}
+\textcolor{white}{\textbf{Ceremony}} & \textcolor{white}{\textbf{Target / Peer}} & \textcolor{white}{\textbf{Unwrap}} & \textcolor{white}{\textbf{Derive}} & \textcolor{white}{\textbf{Sign / Enc}} & \textcolor{white}{\textbf{Total Time}} \\
+\midrule
+WebAuthn Register & \code{github.com} & 74.838 ms & 42.485 ms$^*$ & --- & \textbf{117.323 ms} \\
+WebAuthn Login & \code{github.com} & 66.410 ms & 11.948 ms & 1.643 ms & \textbf{80.001 ms} \\
+Offline Pair Send & Samsung \code{SM-M356B} & 68.967 ms & --- & 0.272 ms & \textbf{26,035.48 ms}$^\dagger$ \\
+\bottomrule
+\end{tabularx}
+\vspace{2pt}
+{\scriptsize $^*$Includes one-time cold JCA \code{ECParameterSpec} initialization on first service bind. $^\dagger$Wall-clock duration from QR display through camera scan, human 6-digit SAS verification on both phones, biometric unlock, and \code{PAIR\_ACK}.\par}
+\end{table}
+
+\subsection{Comparative Analysis: Seed Pairing vs.\ QR Hybrid Login and Cloud PMS}
+
+A common misconception is that scanning a website's cross-device QR code transfers a passkey. Under FIDO CTAP~2.2 hybrid transport~\cite{ctap22}, the QR code merely establishes a Bluetooth proximity check and cloud-relayed tunnel so the phone signs a single challenge remotely. Table~\ref{tab:hybrid_vs_vipp} contrasts CTAP~2.2 hybrid login against VIPP seed pairing.
+
+\begin{table}[htbp]
+\centering
+\caption{Architectural comparison between CTAP~2.2 QR hybrid login and VIPP offline seed pairing.}
+\label{tab:hybrid_vs_vipp}
+\rowcolors{2}{rowAlt}{white}
+\begin{tabularx}{\textwidth}{>{\bfseries}l X X}
+\toprule
+\rowcolor{tableNavy}
+\textcolor{white}{Dimension} & \textcolor{white}{\textbf{CTAP 2.2 QR Hybrid Login}} & \textcolor{white}{\textbf{VIPP Offline Seed Pairing (Ours)}} \\
+\midrule
+What crosses the channel & Ephemeral challenge/assertion over cloud tunnel & AES-256-GCM encrypted 32B \seed{} over local LAN/Hotspot \\
+Where signing capability lives & Remains exclusively on Phone A & Independently on both Device A and Device B (each hardware-sealed) \\
+Phone A needed on future logins & Yes (BLE proximity + internet tunnel required every time) & No (Device B signs completely standalone, even when A is powered off) \\
+Impact if Phone A is lost & Secondary device loses access; vendor cloud recovery required & Device B continues operating uninterrupted \\
+Cloud / Vendor Dependency & Google / Apple relay \& credential provider & Zero cloud accounts, zero Play Services dependencies \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Furthermore, persistent vault storage per device in VIPP is strictly constant regardless of the number of registered websites $M$:
+\begin{equation}
+  \text{Vault}_{\text{VIPP}} = \underbrace{12\text{ B}}_{\text{GCM IV}} + \underbrace{32\text{ B}}_{\text{Encrypted \seed{}}} + \underbrace{16\text{ B}}_{\text{GCM Auth Tag}} = 60\text{ bytes} \quad (\mathcal{O}(1)\ \text{secret storage}),
+  \label{eq:sixty_bytes}
+\end{equation}
+eliminating centralized cloud PMS databases (13.86~GB per $10^6$ users in CASPER~\cite{casper2025}).
+
+% ============================================================================
+% CHAPTER 6: TIMELINE AND COMPLETION STATUS
+% ============================================================================
+\section{Timeline and Post-Midterm Completion Status}
+
+The project was executed across six structured engineering phases over the 14-week semester. Table~\ref{tab:timeline_final} compares the mid-semester status against final completion.
+
+\begin{table}[htbp]
+\centering
+\caption{Project execution timeline across the 14-week semester and final completion status.}
+\label{tab:timeline_final}
+\rowcolors{2}{rowAlt}{white}
+\begin{tabularx}{\textwidth}{c Y c l l}
+\toprule
+\rowcolor{tableNavy}
+\textcolor{white}{\textbf{Phase}} & \textcolor{white}{\textbf{Engineering Activity}} & \textcolor{white}{\textbf{Weeks}} & \textcolor{white}{\textbf{Mid-Term}} & \textcolor{white}{\textbf{Final Status}} \\
+\midrule
+1 & Literature synthesis, threat model \& protocol design & W1--W3 & Completed & \textbf{Completed} \\
+2 & Kotlin crypto core: StrongBox PRF, AES-GCM, FIPS HKDF P-256 & W4--W6 & Planned & \textbf{Completed} \\
+3 & Android 14--16 \code{CredentialProviderService} \& CBOR/COSE builders & W6--W9 & Planned & \textbf{Completed} \\
+4 & Clean Architecture Flutter UI, QR + ECDH + WebSocket pairing & W9--W11 & Planned & \textbf{Completed} \\
+5 & 6-digit SAS MITM hardening, Demo RP \& replay/tamper test suites & W11--W13 & Planned & \textbf{Completed} \\
+6 & StrongBox latency benchmarking, \code{github.com} \& Samsung pairing, report & W13--W14 & Planned & \textbf{Completed} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+All core implementation and evaluation milestones planned at mid-term---prototype implementation, hardware latency benchmarking against CASPER, the 6-digit SAS MITM confirmation check, automated replay/tamper verification on a local WebAuthn server, and live cross-vendor verification on \code{github.com}---have been achieved.
+
+% ============================================================================
+% CHAPTER 7: LIMITATIONS AND FUTURE WORK
+% ============================================================================
+\section{Limitations and Future Work}
+
+Table~\ref{tab:limitations} documents the deliberate architectural trade-offs and current prototype boundaries of VIPP.
+
+\begin{table}[htbp]
+\centering
+\caption{Known limitations and security trade-offs of the VIPP prototype.}
+\label{tab:limitations}
+\rowcolors{2}{rowAlt}{white}
+\begin{tabularx}{\textwidth}{>{\bfseries}l X}
+\toprule
+\rowcolor{tableNavy}
+\textcolor{white}{Limitation} & \textcolor{white}{\textbf{Architectural Cause and Practical Implication}} \\
+\midrule
+Unattested (\code{fmt: "none"}) & Custom software credential providers lack FIDO MDS manufacturer root certificates; consumer/developer RPs (\code{github.com}) accept \code{"none"}, whereas strict banking/government RPs requiring hardware AAGUID attestation may reject registration. \\
+Total Device-Set Loss & With zero cloud copy by design, losing \textit{every} paired device simultaneously renders the \seed{} unrecoverable (mitigated in practice by keeping a paired secondary phone or tablet). \\
+OS-Level Biometric Scope & Like standard FIDO2 platform authenticators, Android Keystore validates that \textit{some} OS-enrolled biometric matched, rather than binding a specific finger template exclusively to VIPP. \\
+Relying-Party Revocation & Deterministic derivation cannot rotate a site key without changing the HKDF counter/salt; revoking a compromised device relies on removing the public key from the RP account settings. \\
+Android 14+ Scope & Uses Android's \code{CredentialProviderService} and StrongBox/KeyMint APIs; iOS (\code{ASCredentialProviderViewController} + Secure Enclave) is left as future work. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Future Work.} Four concrete extensions follow naturally from this prototype: (1)~embedding an additional 256-bit ephemeral pre-shared token inside the optical QR payload to cryptographically authenticate \code{HELLO} even if a user clicks through a mismatched SAS; (2)~offline Shamir $(t, n)$ secret-sharing paper/NFC recovery shards for catastrophic all-device loss; (3)~integrating an account generation counter in the HKDF label to enable per-site key rotation; and (4)~porting the Clean Architecture bridge to iOS Secure Enclave for cross-OS Android$\leftrightarrow$iOS pairing.
+
+% ============================================================================
+% CHAPTER 8: CONCLUSION
+% ============================================================================
+\section{Conclusion}
+
+This project designed, implemented, and experimentally validated \textbf{Vendor-Independent Passkey Portability (VIPP)}, demonstrating that FIDO2 passkeys can be moved seamlessly across devices from different manufacturers \textit{without} trusting a vendor cloud Passkey Management Service and \textit{without} modifying existing WebAuthn websites. By sealing a single 32-byte master \seed{} inside a 60-byte \code{AES-256-GCM} envelope unlocked strictly via a hardware StrongBox Secure Element PRF ($\mathrm{HMAC}(\mathit{chipSecret}, \mathit{salt})$), deriving per-site \code{ES256} keys deterministically via FIPS~186-5 wide-reduced \code{HKDF-SHA256}, and isolating all secrets inside zeroized native Kotlin buffers, VIPP eliminates both centralized cloud breach exposure and managed-heap GC residue.
+
+Empirical evaluation on commercial StrongBox hardware (Xiaomi POCO~F6 \code{SM8635}, paired offline with a Samsung Galaxy M35~5G) confirmed end-to-end compatibility with unmodified production \code{github.com} authentication in \textbf{80.001~ms} and a 50-run mean cryptographic overhead of \textbf{71.367~ms} (with only \textbf{9.362~ms} of CPU execution), establishing a practical, open, vendor-neutral blueprint for user-owned passkeys.
+
+% ============================================================================
+% REFERENCES (Strict IEEE Format, Ordered by First Appearance in Text)
+% ============================================================================
+\begin{thebibliography}{99}
+
+\bibitem{casper2025}
+M. Islam, S. S. Arora, R. Chatterjee, and K. C. Wang, ``Detecting compromise of passkey storage on the cloud,'' in \textit{Proc. 34th USENIX Security Symp.}, Seattle, WA, USA, Aug. 2025, pp. 7743--7762.
+
+\bibitem{ramat2026}
+B. Ramat, D. Kartchner, M. Clark, and K. Seamons, ``Passkeys in the wild: A systematic study of FIDO2 user experience consistency across websites,'' in \textit{Proc. Symp. Usable Privacy and Security (SOUPS)}, 2026.
+
+\bibitem{jannett2024}
+L. Jannett, A. Mayer, M. Westers, V. Mladenov, C. Mainka, and J. Schwenk, ``The state of passkeys: Studying the adoption and security of passkeys on the web,'' Ruhr University Bochum and Heilbronn University of Applied Sciences, Tech. Rep., 2025.
+
+\bibitem{ctap22}
+FIDO Alliance, ``Client to Authenticator Protocol (CTAP) Proposed Standard, Version 2.2,'' 2025. [Online]. Available: \url{https://fidoalliance.org/specs/fido-v2.2-ps-20250714/fido-client-to-authenticator-protocol-v2.2-ps-20250714.html}. [Accessed: 28-Nov-2026].
+
+\bibitem{webauthn3}
+World Wide Web Consortium (W3C), ``Web Authentication: An API for accessing Public Key Credentials --- Level 3,'' 2025. [Online]. Available: \url{https://www.w3.org/TR/webauthn-3/}. [Accessed: 28-Nov-2026].
+
+\bibitem{arm_arch}
+Arm Limited, \textit{Arm Architecture Reference Manual for A-profile Architecture (TrustZone and Cryptographic Extension)}, Arm DDI 0487, Cambridge, UK, 2024.
+
+\bibitem{android_keystore}
+Android Developers, ``Android Keystore system and StrongBox KeyMint hardware security module,'' Google, 2026. [Online]. Available: \url{https://developer.android.com/privacy-and-security/keystore}. [Accessed: 28-Nov-2026].
+
+\bibitem{android_biometric}
+Android Developers, ``Show a biometric authentication dialog and authenticate using CryptoObject,'' Google, 2026. [Online]. Available: \url{https://developer.android.com/training/sign-in/biometric-auth}. [Accessed: 28-Nov-2026].
+
+\bibitem{nist_gcm}
+M. Dworkin, ``Recommendation for block cipher modes of operation: Galois/Counter Mode (GCM) and GMAC,'' National Institute of Standards and Technology, Gaithersburg, MD, USA, NIST Special Publication 800-38D, Nov. 2007.
+
+\bibitem{rfc5869}
+H. Krawczyk and P. Eronen, ``HMAC-based Extract-and-Expand Key Derivation Function (HKDF),'' Internet Engineering Task Force (IETF), RFC 5869, May 2010.
+
+\bibitem{fips186_5}
+National Institute of Standards and Technology, ``Digital Signature Standard (DSS),'' U.S. Dept. of Commerce, Gaithersburg, MD, USA, Federal Information Processing Standards Publication (FIPS) 186-5, Feb. 2023.
+
+\bibitem{flutter_docs}
+Google, ``Flutter architectural overview and platform channels,'' 2026. [Online]. Available: \url{https://docs.flutter.dev/resources/architectural-overview}. [Accessed: 28-Nov-2026].
+
+\bibitem{android_credman}
+Android Developers, ``Integrate Credential Manager with your credential provider solution,'' Google, 2026. [Online]. Available: \url{https://developer.android.com/identity/sign-in/credential-provider}. [Accessed: 28-Nov-2026].
+
+\bibitem{rfc8949}
+C. Bormann and P. Hoffman, ``Concise Binary Object Representation (CBOR),'' Internet Engineering Task Force (IETF), STD 94, RFC 8949, Dec. 2020.
+
+\bibitem{rfc9052}
+J. Schaad, ``CBOR Object Signing and Encryption (COSE): Structures and Process,'' Internet Engineering Task Force (IETF), STD 96, RFC 9052, Aug. 2022.
+
+\bibitem{passkeys_dir}
+1Password, ``Passkeys.directory: Community index of websites and applications supporting passkeys,'' 2026. [Online]. Available: \url{https://passkeys.directory/}. [Accessed: 28-Nov-2026].
+
+\end{thebibliography}
+
+\vspace{1.4cm}
+
+% ============================================================================
+% FINAL SIGN-OFF BLOCK (Matching SNU Mid-Sem Report Final Page)
+% ============================================================================
+\noindent
+\begin{tabularx}{\textwidth}{@{}XXX@{}}
+\textbf{Name of the Student1:} & \textbf{Name of the Student2:} & \textbf{Faculty Advisor:} \\[0.15cm]
+\underline{Priyanshu Sharma} & \underline{Mahendra Malireddy} & \underline{Dr. Sweta Mishra} \\[0.6cm]
+\textbf{Signature:} & \textbf{Signature:} & \textbf{Signature:} \\[1.1cm]
+\underline{\hspace{4.2cm}} & \underline{\hspace{4.2cm}} & \underline{\hspace{4.2cm}} \\[0.45cm]
+Date: \underline{\hspace{3.2cm}} & Date: \underline{\hspace{3.2cm}} & Date: \underline{\hspace{3.2cm}} \\
+\end{tabularx}
+
+\end{document}
+
